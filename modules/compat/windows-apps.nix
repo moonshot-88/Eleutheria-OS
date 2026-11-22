@@ -17,7 +17,10 @@ let
   aegis-win = pkgs.writeShellScriptBin "aegis-win"
     (builtins.replaceStrings
       [ "@dxvk@" "@vkd3d@" "@proton@" ]
-      [ "${pkgs.dxvk}" "${pkgs.vkd3d-proton}" "${pkgs.proton-ge-bin}" ]
+      # proton-ge-bin's $out is deliberately a stub file ("should not be
+      # installed into environments"); the usable GE-Proton tree lives in
+      # its steamcompattool output (top-level `proton` runner script).
+      [ "${pkgs.dxvk}" "${pkgs.vkd3d-proton}" "${pkgs.proton-ge-bin.steamcompattool}" ]
       (builtins.readFile ../../scripts/aegis-win.sh));
 in
 lib.mkIf (cfg.windowsApps && config.aegis.desktop.enable) {
@@ -35,7 +38,6 @@ lib.mkIf (cfg.windowsApps && config.aegis.desktop.enable) {
   environment.systemPackages = [
     aegis-win
     pkgs.wine64Packages.stagingFull
-    pkgs.proton-ge-bin
     pkgs.bottles
     pkgs.dxvk
     pkgs.vkd3d-proton

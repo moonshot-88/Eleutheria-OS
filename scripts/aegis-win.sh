@@ -104,7 +104,9 @@ if [ "${AEGIS_WIN_INNER:-0}" = "1" ]; then
             --setenv STEAM_COMPAT_CLIENT_INSTALL_PATH "$prefix/steam-client"
             --dir "$prefix/steam-client"
         )
-        runner=(@proton@/bin/proton run "$@")
+        # GE-Proton's runner script sits at the top of the unpacked
+        # steamcompattool tree (proton, files/, protonfixes/, ...).
+        runner=(@proton@/proton run "$@")
     else
         runner=(wine64 "$@")
     fi
