@@ -153,6 +153,9 @@ lib.mkIf config.aegis.desktop.enable {
     home.file."Pictures/Screenshots/.keep".text = "";
 
     # Wallpaper: generated dark-slate gradient at build time — zero assets.
+    # NOTE: $out has no extension, so the encoder is named explicitly
+    # (PNG32:) — without it IM falls back to the read-only GRADIENT
+    # pseudo-format for writing and the build fails.
     home.file.".local/share/aegis/wallpaper.png".source =
       pkgs.runCommand "aegis-wallpaper" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
         magick -size 3840x2160 \
@@ -164,7 +167,7 @@ lib.mkIf config.aegis.desktop.enable {
           \( -size 3840x2160 xc:black -fill '#a5b4fc' \
              -draw "circle 500,1900 950,1900" -blur 0x280 -evaluate multiply 0.25 \) \
           -compose screen -composite \
-          $out
+          PNG32:$out
       '';
 
     # Autologin path (VM / live ISO): start Hyprland from tty1.
