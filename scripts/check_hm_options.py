@@ -20,14 +20,17 @@ import urllib.request
 BASE = "https://nix-community.github.io/home-manager/options/home-manager"
 CACHE = pathlib.Path(__file__).resolve().parent
 
-# manual page -> cache filename
+# manual page (relative URL path under BASE) -> cache filename.
+# NOTE: upstream reorganized the manual into namespaces — program and
+# service chapters now live under programs/ and services/ directories
+# (programs/btop.html, not programs.btop.html).
 PAGES = {
     "home": "hm_home.html",
     "gtk": "hm_gtk.html",
     "qt": "hm_qt.html",
-    "programs.btop": "hm_programs_btop.html",
-    "programs.zsh": "hm_programs_zsh.html",
-    "programs.librewolf": "hm_programs_librewolf.html",
+    "programs/btop": "hm_programs_btop.html",
+    "programs/zsh": "hm_programs_zsh.html",
+    "programs/librewolf": "hm_programs_librewolf.html",
     "systemd": "hm_systemd.html",
     "xdg": "hm_xdg.html",
 }
@@ -52,11 +55,11 @@ USED = {
         "qt.platformTheme.name",
         "qt.style.name", "qt.style.package",
     ],
-    "programs.btop": [
+    "programs/btop": [
         "programs.btop.enable",
         "programs.btop.settings",
     ],
-    "programs.zsh": [
+    "programs/zsh": [
         "programs.zsh.enable",
         "programs.zsh.enableCompletion",
         "programs.zsh.autosuggestion.enable",
@@ -68,7 +71,7 @@ USED = {
         "programs.zsh.initContent",
         "programs.zsh.profileExtra",
     ],
-    "programs.librewolf": [
+    "programs/librewolf": [
         "programs.librewolf.enable",
         "programs.librewolf.profiles",
         "programs.librewolf.policies",

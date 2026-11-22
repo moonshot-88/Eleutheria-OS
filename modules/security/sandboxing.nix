@@ -97,9 +97,11 @@ in
       };
 
       # CLI helper to mint allow-rules for devices you trust.
-      environment.systemPackages = [
-        (pkgs.writeScriptBin "aegis-usbguard-rulegen"
+      environment.systemPackages = with pkgs; [
+        (writeScriptBin "aegis-usbguard-rulegen"
           (builtins.readFile ../../scripts/usbguard-rulegen.sh))
+        bubblewrap # low-level sandbox primitive (used by flatpak/firejail)
+        usbguard-notifier # desktop prompt when a device is blocked
       ];
 
       # ------------------------------------------------------------------
@@ -138,11 +140,6 @@ in
           ${pkgs.wl-clipboard}/bin/wl-copy --clear || true
         '';
       };
-
-      environment.systemPackages = with pkgs; [
-        bubblewrap # low-level sandbox primitive (used by flatpak/firejail)
-        usbguard-notifier # desktop prompt when a device is blocked
-      ];
     }
 
     # ------------------------------------------------------------------
