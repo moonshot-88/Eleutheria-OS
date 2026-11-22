@@ -19,8 +19,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Ephemeral-root bind mounts. Only evaluated when
-    # aegis.storage.impermanence = true.
+    # Ephemeral-root bind mounts. The module is imported for every host
+    # (so `environment.persistence` always exists); storage.nix activates
+    # it only when aegis.storage.impermanence = true.
     impermanence.url = "github:nix-community/impermanence";
   };
 
@@ -53,6 +54,10 @@
         ./modules/performance
         ./modules/compat/windows-apps.nix
         home-manager.nixosModules.home-manager
+        # Imported for every host so `environment.persistence` always
+        # exists; storage.nix only *activates* it when
+        # aegis.storage.impermanence = true.
+        impermanence.nixosModules.impermanence
         {
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
@@ -81,7 +86,6 @@
           hostModule = ./hosts/aegis-desktop;
           extraModules = [
             lanzaboote.nixosModules.lanzaboote
-            impermanence.nixosModules.impermanence
           ];
         };
 
