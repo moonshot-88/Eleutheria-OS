@@ -371,7 +371,7 @@ def main() -> int:
         checked["qml"] += 1
 
     total = sum(checked.values())
-    print(f"AegisOS validation — {total} files checked {checked}")
+    print(f"EleutheriaOS validation — {total} files checked {checked}")
     if errors:
         print(f"\nFAIL ({len(errors)} problem(s)):")
         for e in errors:
