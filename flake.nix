@@ -1,5 +1,5 @@
 {
-  description = "AegisOS — hardened NixOS 26.05 flake: macOS polish, Windows 10 ergonomics, deep OpSec";
+  description = "EleutheriaOS — hardened NixOS 26.05 flake: liberation from backdoors, spyware and tracking; macOS polish, Windows 10 ergonomics, deep OpSec";
 
   # --------------------------------------------------------------------
   # Inputs. `nix flake lock` pins every one of these into flake.lock on

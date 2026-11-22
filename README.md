@@ -1,6 +1,16 @@
-# AegisOS
+# EleutheriaOS
 
-A hardened **NixOS 26.05 ("Yarara")** flake distribution:
+> *"Inspired by Dionysus Eleuthereus — the Greek spirit of liberation, the
+> breaker of boundaries. Eleutheria meant rising above tyranny to claim
+> self-rule. EleutheriaOS gives you an unchained canvas to shape every
+> layer of your system."*
+
+A hardened **NixOS 26.05 ("Yarara")** flake distribution built on one
+conviction: **your computer belongs to you.** No backdoors, no spyware,
+no telemetry, no tracking — every layer auditable, every subsystem yours
+to reshape. It hands you more power than Windows 10/11 or macOS will
+ever allow, on the honest terms that real power always carries: you are
+equally responsible for your own shortcuts and dangers while wielding it.
 
 > **macOS polish** (global menu bar, floating dock, Spotlight launcher)
 > **+ Windows 10 muscle memory** (Win+E, Win+Shift+S, Aero Snap, Alt+Tab)
@@ -17,6 +27,12 @@ layout (move any widget by editing one schema), the anti-tracking engine
 + `aegis-audit` privacy scorer, network compartments with disposable
 sandboxes, a sched-ext zero-bloat performance layer, and a sandboxed
 Wine/Proton runner for Windows apps. See §4.5–§4.8.
+
+> **Naming:** *EleutheriaOS* is the distribution and the public identity.
+> `aegis*` (`aegisd`, `aegis-audit`, `aegis-run-*`, `aegis-win`, …) is
+> the internal subsystem prefix — the shield inside the liberator — kept
+> stable for this release; a full identifier rename is tracked as
+> follow-up work.
 
 ---
 
@@ -203,7 +219,7 @@ Three levels via `aegis.security.profile` in your host file:
 | perf locked down | — | user-only | fully off |
 
 ¹ **`linuxPackages_hardened` was removed upstream before 26.05**
-("lack of maintenance"). AegisOS hardens the stock kernel with strict
+("lack of maintenance"). EleutheriaOS hardens the stock kernel with strict
 boot params + sysctls always; set `aegis.security.hardenedKernel = true`
 to additionally compile the kernel with a kconfig hardening overlay
 (SLAB_FREELIST_HARDENED, RANDOM_KMALLOC_CACHES, STATIC_USERMODEHELPER, …)
@@ -366,9 +382,9 @@ prefix management.
 
 ---
 
-## 5. Dual-boot install (Windows on drive 1, AegisOS on drive 2)
+## 5. Dual-boot install (Windows on drive 1, EleutheriaOS on drive 2)
 
-> Golden rule: **AegisOS gets its own physical drive.** The installer never
+> Golden rule: **EleutheriaOS gets its own physical drive.** The installer never
 > writes to the Windows disk — not its ESP, not its bootloader, nothing.
 
 1. Flash the ISO (§3) and boot it with Secure Boot **off**.
@@ -388,7 +404,7 @@ prefix management.
    - builds the Btrfs subvolumes + the `@blank` impermanence snapshot,
    - copies this repo to `/mnt/etc/nixos` and runs `nixos-install`.
 4. Set passwords via `nixos-enter`, then reboot into the firmware boot
-   menu and pick **Linux Boot Manager** (the AegisOS drive).
+   menu and pick **Linux Boot Manager** (the EleutheriaOS drive).
 5. systemd-boot auto-lists **Windows Boot Manager** from the other drive's
    ESP. Your firmware's boot key (F12/F11/Esc) also still jumps straight
    into Windows — zero dependence on the Linux disk.
@@ -397,7 +413,7 @@ prefix management.
    ```bash
    sudo sbctl create-keys
    sudo sbctl enroll-keys --microsoft   # keep Windows bootable under SB
-   sudo sbctl verify                    # AegisOS UKIs must say "signed"
+   sudo sbctl verify                    # EleutheriaOS UKIs must say "signed"
    ```
 
    Then re-enable Secure Boot in firmware. `--microsoft` keeps the
@@ -540,5 +556,5 @@ local Nix install.
 
 > **Paranoid profile note:** `lockdown=confidentiality` disables
 > hibernation by design (kernel memory can't be trusted after resume).
-> AegisOS doesn't hibernate anywhere in this repo, so this is free
+> EleutheriaOS doesn't hibernate anywhere in this repo, so this is free
 > security.
