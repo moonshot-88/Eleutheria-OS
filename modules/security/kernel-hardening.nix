@@ -124,8 +124,11 @@ in
         "net.ipv4.tcp_congestion_control" = "bbr";
 
         # Network: IPv6 privacy
-        "net.ipv6.conf.all.use_tempaddr" = 2;
-        "net.ipv6.conf.default.use_tempaddr" = 2;
+        # mkForce: nixpkgs' network-interfaces.nix also defines
+        # default.use_tempaddr (same value, default priority) — the
+        # unique-option merge would otherwise abort evaluation.
+        "net.ipv6.conf.all.use_tempaddr" = lib.mkForce 2;
+        "net.ipv6.conf.default.use_tempaddr" = lib.mkForce 2;
         "net.ipv6.conf.all.accept_ra" = 0;
         "net.ipv6.conf.default.accept_ra" = 0;
         "net.ipv6.conf.all.accept_source_route" = 0;
