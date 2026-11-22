@@ -35,7 +35,9 @@ lib.mkIf config.aegis.desktop.enable {
     };
   };
 
-  services.getty.autologinUser = lib.mkIf autologin user;
+  # mkForce: the ISO's installation-device profile also sets this to
+  # "nixos" at default priority — our live-session user must win there.
+  services.getty.autologinUser = lib.mkIf autologin (lib.mkForce user);
 
   # ---- Portals / desktop integration ---------------------------------------
   xdg.portal = {
