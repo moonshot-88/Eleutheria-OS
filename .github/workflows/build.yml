@@ -74,6 +74,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Desktop closures (mesa/wine/kernel) exhaust the default runner
+      # disk — reclaim the ~14 GB of preinstalled toolchains we never use.
+      - name: Free disk space for the Nix store
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc \
+            /usr/local/lib/android /usr/local/share/boost \
+            "$AGENT_TOOLSDIRECTORY" || true
+          sudo docker image prune --all --force || true
+          df -h /
+
       - uses: cachix/install-nix-action@v31
         with:
           extra_nix_config: ${{ env.AEGIS_NIX_CONFIG }}
@@ -95,6 +105,14 @@ jobs:
     if: github.event_name != 'pull_request'
     steps:
       - uses: actions/checkout@v4
+
+      - name: Free disk space for the Nix store
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc \
+            /usr/local/lib/android /usr/local/share/boost \
+            "$AGENT_TOOLSDIRECTORY" || true
+          sudo docker image prune --all --force || true
+          df -h /
 
       - uses: cachix/install-nix-action@v31
         with:
