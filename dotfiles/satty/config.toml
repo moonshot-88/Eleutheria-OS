@@ -1,0 +1,32 @@
+# AegisOS — satty: screenshot annotation (Win+Shift+S pipeline)
+
+[general]
+# Start in windowed mode; the grab is done by grim before satty opens.
+fullscreen = false
+early-exit = ["all"] # close after copy/save (0.21+ trigger list)
+# Where "Save" drops files; grim also copies to clipboard first.
+output-filename = "~/Pictures/Screenshots/%Y-%m-%d_%H-%M-%S.png"
+copy-command = "wl-copy"
+annotation-size-factor = 1.2
+save-after-copy = false
+default-hide-toolbars = false
+initial-tool = "brush"
+corner-roundness = 8
+default-round-caps = true
+
+[font]
+family = "Inter"
+style = "Regular"
+
+# Quick-select palette (RRGGBBAA) — dark-slate theme colors.
+[color-palette]
+palette = [
+  "#818cf8ff", # indigo accent (default pen)
+  "#a5b4fcff",
+  "#ef4444ff", # red
+  "#34d399ff", # green
+  "#f59e0bff", # amber
+  "#f3f4f6ff", # white
+  "#9ca3afff", # gray
+  "#0d0f14ff", # base
+]

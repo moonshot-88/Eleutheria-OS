@@ -1,0 +1,177 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 28,
+  "spacing": 0,
+  "exclusive": true,
+  "gtk-layer-shell": true,
+
+  "modules-left": [
+    "custom/osmenu",
+    "hyprland/workspaces",
+    "hyprland/window"
+  ],
+  "modules-center": [
+    "clock"
+  ],
+  "modules-right": [
+    "custom/vpn",
+    "custom/firewall",
+    "cpu",
+    "memory",
+    "temperature",
+    "network",
+    "pulseaudio",
+    "battery",
+    "tray",
+    "custom/power"
+  ],
+
+  "custom/osmenu": {
+    "format": "  ",
+    "tooltip": false,
+    "on-click": "aegis-os-menu"
+  },
+
+  "hyprland/workspaces": {
+    "format": "{icon}",
+    "format-icons": {
+      "1": "1",
+      "2": "2",
+      "3": "3",
+      "4": "4",
+      "5": "5",
+      "6": "6",
+      "7": "7",
+      "8": "8",
+      "9": "9",
+      "10": "10",
+      "active": "",
+      "default": ""
+    },
+    "persistent-workspaces": {
+      "*": [1, 2, 3, 4, 5]
+    },
+    "on-click": "activate",
+    "sort-by-number": true
+  },
+
+  "hyprland/window": {
+    "format": "  {title}",
+    "max-length": 64,
+    "separate-outputs": true,
+    "rewrite": {
+      "(.*) — LibreWolf": "󰈹 $1",
+      "(.*) — Mozilla Firefox": "󰈹 $1"
+    }
+  },
+
+  "clock": {
+    "format": "{:%a %b %d  %H:%M}",
+    "format-alt": "{:%Y-%m-%d %H:%M:%S}",
+    "tooltip-format": "<tt><small>{calendar}</small></tt>",
+    "calendar": {
+      "mode": "month",
+      "mode-mon-col": 3,
+      "on-scroll": 1,
+      "format": {
+        "months": "<span color='#f3f4f6'><b>{}</b></span>",
+        "days": "<span color='#9ca3af'><b>{}</b></span>",
+        "weekdays": "<span color='#818cf8'><b>{}</b></span>",
+        "today": "<span color='#818cf8'><b><u>{}</u></b></span>"
+      }
+    }
+  },
+
+  "custom/vpn": {
+    "exec": "aegis-waybar-vpn",
+    "return-type": "json",
+    "interval": 5,
+    "on-click": "kitty -e sudo systemctl start wg-quick-wg0",
+    "on-click-right": "kitty -e sudo systemctl stop wg-quick-wg0"
+  },
+
+  "custom/firewall": {
+    "exec": "aegis-waybar-firewall",
+    "return-type": "json",
+    "interval": 10,
+    "on-click": "kitty -e sudo nft list ruleset"
+  },
+
+  "cpu": {
+    "format": " {usage}%",
+    "interval": 2,
+    "states": {
+      "warning": 70,
+      "critical": 90
+    }
+  },
+
+  "memory": {
+    "format": " {percentage}%",
+    "interval": 2,
+    "tooltip-format": "{used:0.1f} GiB / {total:0.1f} GiB",
+    "states": {
+      "warning": 70,
+      "critical": 90
+    }
+  },
+
+  "temperature": {
+    "format": " {temperatureC}°C",
+    "interval": 4,
+    "hwmon-path-abs": ["/sys/class/hwmon"],
+    "critical-threshold": 85
+  },
+
+  "network": {
+    "format-wifi": " {essid}",
+    "format-ethernet": "󰈀 wired",
+    "format-linked": "󰈀 {ifname} (no IP)",
+    "format-disconnected": "󰖪 offline",
+    "format-disabled": "󰖪 off",
+    "tooltip-format": "{ifname}: {ipaddr}/{cidr}  {signalStrength}%",
+    "on-click": "nm-connection-editor"
+  },
+
+  "pulseaudio": {
+    "format": "{icon} {volume}%",
+    "format-muted": "󰝟 muted",
+    "format-icons": {
+      "headphone": "",
+      "hands-free": "",
+      "headset": "",
+      "phone": "",
+      "portable": "",
+      "car": "",
+      "default": ["", "", ""]
+    },
+    "scroll-step": 3,
+    "on-click": "pavucontrol",
+    "on-click-right": "pamixer -t"
+  },
+
+  "battery": {
+    "format": "{icon} {capacity}%",
+    "format-charging": "󰂄 {capacity}%",
+    "format-plugged": "󰚥 {capacity}%",
+    "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰁹"],
+    "states": {
+      "warning": 25,
+      "critical": 10
+    },
+    "interval": 30
+  },
+
+  "tray": {
+    "icon-size": 14,
+    "spacing": 8,
+    "show-passive-items": false
+  },
+
+  "custom/power": {
+    "format": "",
+    "tooltip": false,
+    "on-click": "wlogout --protocol layer-shell"
+  }
+}

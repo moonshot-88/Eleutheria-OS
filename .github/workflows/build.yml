@@ -1,0 +1,111 @@
+name: AegisOS CI
+
+# Verifies what a Windows dev box cannot: real Nix evaluation + builds.
+# Runs on pushes to main and on manual dispatch.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: aegis-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  AEGIS_NIX_CONFIG: |
+    experimental-features = nix-command flakes
+    accept-flake-config = true
+    substituters = https://cache.nixos.org https://nix-community.cachix.org
+    trusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=
+
+jobs:
+  structural:
+    name: Structural validation (fast)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run the offline validation suite
+        run: python3 scripts/validate.py
+
+      - name: Install Python deps for the index checks
+        run: pip install brotli
+
+      - name: Verify NixOS option paths against the 26.05 index
+        run: |
+          curl -sL "https://channels.nixos.org/nixos-26.05/options.json.br" \
+            -o scripts/options.json.br
+          python3 scripts/check_options.py
+
+      - name: Verify package attributes against the 26.05 index
+        run: |
+          curl -sL "https://channels.nixos.org/nixos-26.05/packages.json.br" \
+            -o scripts/packages.json.br
+          python3 scripts/check_packages.py
+
+      - name: Verify Home Manager option paths against the 26.05 manual
+        run: python3 scripts/check_hm_options.py
+
+      - name: Unit tests — aegisd and aegis-audit (pure stdlib)
+        run: |
+          python3 -m unittest discover -s services/aegisd/tests
+          python3 -m unittest discover -s tools/aegis-audit/tests
+
+  evaluate:
+    name: nix flake check (evaluate all targets)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          nix_path: nixpkgs=channel:nixos-26.05
+          extra_nix_config: ${{ env.AEGIS_NIX_CONFIG }}
+
+      - name: nix flake check (evaluation only)
+        run: nix flake check --no-build --print-build-logs
+
+  build-vm:
+    name: Build aegis-vm closure
+    runs-on: ubuntu-latest
+    needs: evaluate
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: ${{ env.AEGIS_NIX_CONFIG }}
+
+      - name: Build the VM runner (pulls the whole system closure)
+        run: nix build .#vm --print-build-logs --out-link result-vm
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aegis-vm-toplevel
+          path: result-vm
+          retention-days: 7
+
+  build-iso:
+    name: Build live ISO
+    runs-on: ubuntu-latest
+    needs: evaluate
+    # ISO build is heavy; only on main pushes and manual runs.
+    if: github.event_name != 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: ${{ env.AEGIS_NIX_CONFIG }}
+
+      - name: Build aegis-iso
+        run: nix build .#iso --print-build-logs --out-link result-iso
+
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: aegis-os-iso
+          path: result-iso/iso/*.iso
+          retention-days: 7

@@ -1,0 +1,192 @@
+/* ==========================================================================
+   AegisOS — Waybar global menu bar
+   Palette: base #0d0f14 · panel #161922 · text #f3f4f6 · dim #9ca3af
+            accent #818cf8 · accent-soft #a5b4fc · border rgba(255,255,255,.08)
+   ========================================================================== */
+
+@define-color base     #0d0f14;
+@define-color panel    #161922;
+@define-color text     #f3f4f6;
+@define-color dim      #9ca3af;
+@define-color accent   #818cf8;
+@define-color accent2  #a5b4fc;
+@define-color danger   #ef4444;
+@define-color warn     #f59e0b;
+@define-color ok       #34d399;
+
+* {
+  font-family: "Inter", "Font Awesome 6 Free", "Symbols Nerd Font", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+  margin: 0;
+  padding: 0;
+}
+
+window#waybar {
+  background: alpha(@base, 0.86);
+  color: @text;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* ---- left: OS menu + workspaces + active window ----------------------- */
+
+#custom-osmenu {
+  font-size: 15px;
+  padding: 0 12px 0 14px;
+  color: @accent;
+}
+#custom-osmenu:hover {
+  color: @accent2;
+}
+
+#workspaces {
+  padding: 0 6px;
+}
+#workspaces button {
+  padding: 0 7px;
+  color: @dim;
+  border-radius: 8px;
+}
+#workspaces button:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: @text;
+}
+#workspaces button.active {
+  color: @base;
+  background: @accent;
+  font-weight: 700;
+}
+#workspaces button.urgent {
+  background: @danger;
+  color: @text;
+}
+
+#window {
+  padding: 0 12px;
+  color: @dim;
+  font-weight: 400;
+}
+
+/* ---- center: clock ------------------------------------------------------ */
+
+#clock {
+  color: @text;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* ---- right: telemetry pills ------------------------------------------------ */
+
+#custom-vpn,
+#custom-firewall,
+#cpu,
+#memory,
+#temperature,
+#network,
+#pulseaudio,
+#battery {
+  margin: 3px 3px;
+  padding: 0 9px;
+  background: alpha(@panel, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  color: @text;
+}
+
+#custom-vpn.connected,
+#custom-firewall.active {
+  color: @ok;
+  border-color: alpha(@ok, 0.35);
+}
+#custom-vpn.disconnected,
+#custom-firewall.inactive {
+  color: @danger;
+  border-color: alpha(@danger, 0.4);
+}
+
+#cpu.warning,
+#memory.warning,
+#temperature.warning {
+  color: @warn;
+  border-color: alpha(@warn, 0.4);
+}
+#cpu.critical,
+#memory.critical,
+#temperature.critical {
+  color: @danger;
+  border-color: alpha(@danger, 0.5);
+}
+
+#network.disconnected,
+#network.disabled {
+  color: @dim;
+}
+#pulseaudio.muted {
+  color: @dim;
+}
+#battery.warning {
+  color: @warn;
+}
+#battery.critical {
+  color: @danger;
+  animation: aegis-blink 1.2s ease-in-out infinite;
+}
+#battery.charging,
+#battery.plugged {
+  color: @ok;
+}
+
+@keyframes aegis-blink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.45; }
+}
+
+/* ---- tray + power ------------------------------------------------------------- */
+
+#tray {
+  padding: 0 10px;
+}
+#tray > .passive {
+  -gtk-icon-effect: dim;
+}
+#tray > .needs-attention {
+  -gtk-icon-effect: highlight;
+}
+
+#custom-power {
+  font-size: 14px;
+  padding: 0 14px 0 10px;
+  color: @dim;
+}
+#custom-power:hover {
+  color: @danger;
+}
+
+/* ---- shared hover affordance ----------------------------------------------------- */
+
+#custom-vpn:hover,
+#custom-firewall:hover,
+#cpu:hover,
+#memory:hover,
+#temperature:hover,
+#network:hover,
+#pulseaudio:hover,
+#battery:hover {
+  background: alpha(@accent, 0.18);
+  border-color: alpha(@accent, 0.45);
+}
+
+/* ---- tooltips ------------------------------------------------------------------------ */
+
+tooltip {
+  background: alpha(@panel, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+}
+tooltip label {
+  color: @text;
+  padding: 4px 8px;
+}

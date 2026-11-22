@@ -1,0 +1,163 @@
+{
+  "$schema": "aegis-shell-layout/v1",
+  "version": 1,
+  "comment": "Layout-agnostic shell schema. Zones are relocatable panels; widgets are swappable slots fed by aegisd. Moving a widget between zones (or restyling tokens) requires ZERO backend changes — edit this file or override aegis.shell.layout in Nix.",
+
+  "theme": {
+    "accent": "#818cf8",
+    "accentSoft": "#a5b4fc",
+    "bg0": "#0d0f14",
+    "bg1": "#161922",
+    "bg2": "#1f2430",
+    "bgAlpha": 0.86,
+    "fg": "#e5e7eb",
+    "dim": "#9ca3af",
+    "good": "#34d399",
+    "warn": "#fbbf24",
+    "bad": "#f87171",
+    "radius": 10,
+    "fontFamily": "Inter",
+    "monoFamily": "JetBrainsMono Nerd Font",
+    "fontSize": 12
+  },
+
+  "zones": {
+    "topBar": {
+      "edge": "top",
+      "height": 28,
+      "visible": true,
+      "floating": false,
+      "exclusive": true,
+      "widgets": ["osMenu", "workspaces", "windowTitle", "spacer", "telemetryPill", "vpnShield", "volume", "clock", "tray"]
+    },
+    "dock": {
+      "edge": "bottom",
+      "height": 56,
+      "visible": true,
+      "floating": true,
+      "exclusive": false,
+      "marginBottom": 8,
+      "widgets": ["launcher", "pinnedApps", "showDesktop"]
+    },
+    "controlCenter": {
+      "edge": "right",
+      "width": 360,
+      "visible": false,
+      "floating": true,
+      "exclusive": false,
+      "toggleKey": "Super+I",
+      "widgets": ["auditScore", "killswitches", "audioMixer", "vpnShield"]
+    },
+    "processDrawer": {
+      "edge": "bottom",
+      "height": 340,
+      "visible": false,
+      "floating": false,
+      "exclusive": false,
+      "toggleKey": "Super+M",
+      "widgets": ["processTable"]
+    }
+  },
+
+  "widgets": {
+    "clock": {
+      "label": "Clock",
+      "kind": "local",
+      "format": "HH:mm  ·  ddd MMM d"
+    },
+    "osMenu": {
+      "label": " Menu",
+      "kind": "exec",
+      "exec": "aegis-os-menu",
+      "icon": ""
+    },
+    "workspaces": {
+      "label": "Workspaces",
+      "kind": "hyprland",
+      "source": "workspaces",
+      "poll_ms": 800
+    },
+    "windowTitle": {
+      "label": "Active window",
+      "kind": "hyprland",
+      "source": "activewindow",
+      "poll_ms": 800,
+      "maxLength": 48
+    },
+    "launcher": {
+      "label": "Launcher",
+      "kind": "exec",
+      "exec": "rofi -show drun",
+      "icon": "󰀻"
+    },
+    "pinnedApps": {
+      "label": "Pinned apps",
+      "kind": "pinned",
+      "pinsFile": "~/.cache/nwg-dock-pinned"
+    },
+    "showDesktop": {
+      "label": "Show desktop",
+      "kind": "exec",
+      "exec": "aegis-show-desktop",
+      "icon": "󰖰"
+    },
+    "tray": {
+      "label": "System tray",
+      "kind": "tray"
+    },
+    "volume": {
+      "label": "Volume",
+      "kind": "rpc",
+      "rpc": "audio.state",
+      "poll_ms": 2000,
+      "icon": "󰕾"
+    },
+    "telemetryPill": {
+      "label": "CPU / RAM / GPU",
+      "kind": "rpc",
+      "rpc": "telemetry.snapshot",
+      "poll_ms": 2000,
+      "icon": "󰍛"
+    },
+    "vpnShield": {
+      "label": "VPN kill-switch",
+      "kind": "rpc",
+      "rpc": "opsec.vpn",
+      "poll_ms": 5000,
+      "icon": "󰒄"
+    },
+    "killswitches": {
+      "label": "Hardware kill-switches",
+      "kind": "rpc",
+      "rpc": "killswitch.list",
+      "poll_ms": 5000,
+      "icon": "󰌾"
+    },
+    "audioMixer": {
+      "label": "Audio mixer",
+      "kind": "rpc",
+      "rpc": "audio.state",
+      "poll_ms": 2000,
+      "icon": "󰓃"
+    },
+    "auditScore": {
+      "label": "Privacy score",
+      "kind": "exec-json",
+      "exec": "aegis-audit --json",
+      "poll_ms": 30000,
+      "icon": "󰒃"
+    },
+    "processTable": {
+      "label": "Process monitor",
+      "kind": "rpc",
+      "rpc": "procs.top",
+      "rpcParams": {"sort": "cpu", "limit": 14},
+      "poll_ms": 2000,
+      "icon": "󰈸"
+    },
+    "spacer": {
+      "label": "Flexible spacer",
+      "kind": "spacer"
+    }
+  }
+}

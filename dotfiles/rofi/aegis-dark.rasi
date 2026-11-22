@@ -1,0 +1,122 @@
+/* ==========================================================================
+   AegisOS — Rofi theme: frosted dark-slate Spotlight
+   ========================================================================== */
+
+* {
+  bg:       #0d0f14f2;
+  panel:    #161922;
+  panel2:   #1c2030;
+  text:     #f3f4f6;
+  dim:      #9ca3af;
+  accent:   #818cf8;
+  accent2:  #a5b4fc;
+  border:   rgba(255, 255, 255, 0.08);
+  selected: rgba(129, 140, 248, 0.24);
+
+  font: "Inter 13";
+  background-color: transparent;
+  text-color: @text;
+}
+
+window {
+  width: 640px;
+  location: center;
+  anchor: center;
+  x-offset: 0;
+  y-offset: -12%;
+  background-color: @bg;
+  border: 1px;
+  border-color: @border;
+  border-radius: 16px;
+  padding: 14px;
+  transparency: "real";
+}
+
+mainbox {
+  spacing: 12px;
+  children: [ inputbar, listview ];
+}
+
+/* ---- search field --------------------------------------------------------- */
+
+inputbar {
+  background-color: @panel;
+  border: 1px;
+  border-color: @border;
+  border-radius: 12px;
+  padding: 10px 14px;
+  spacing: 10px;
+  children: [ prompt, entry ];
+}
+
+prompt {
+  text-color: @accent;
+  font: "Inter 13 Bold";
+}
+
+entry {
+  text-color: @text;
+  placeholder: "Search apps, files, commands…";
+  placeholder-color: @dim;
+  cursor: text;
+}
+
+/* ---- results ---------------------------------------------------------------- */
+
+listview {
+  lines: 9;
+  columns: 1;
+  spacing: 2px;
+  cycle: true;
+  dynamic: true;
+  scrollbar: false;
+  fixed-height: true;
+}
+
+element {
+  padding: 8px 12px;
+  border-radius: 10px;
+  orientation: horizontal;
+  spacing: 12px;
+}
+
+element normal.normal {
+  background-color: transparent;
+  text-color: @text;
+}
+
+element selected.normal {
+  background-color: @selected;
+  text-color: @text;
+  border: 1px;
+  border-color: @accent;
+}
+
+element-icon {
+  size: 22px;
+  cursor: inherit;
+}
+
+element-text {
+  cursor: inherit;
+  vertical-align: 0.5;
+  text-color: inherit;
+}
+
+/* ---- mode switcher (hidden: Spotlight has no tabs) ------------------------------ */
+
+mode-switcher {
+  enabled: false;
+}
+
+/* ---- message rows (e.g. "no results") ---------------------------------------------- */
+
+message {
+  background-color: @panel;
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+textbox {
+  text-color: @dim;
+}

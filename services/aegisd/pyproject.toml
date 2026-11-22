@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aegisd"
+version = "0.2.0"
+description = "AegisOS local control daemon — JSON-RPC over a user Unix socket"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+aegisd = "aegisd.__main__:main"
+
+[tool.setuptools]
+packages = ["aegisd"]

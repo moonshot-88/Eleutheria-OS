@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AegisOS — Thunar custom actions (right-click menu) -->
+<actions>
+  <action>
+    <icon>utilities-terminal</icon>
+    <name>Open Terminal Here</name>
+    <submenu></submenu>
+    <unique-id>aegis-001</unique-id>
+    <command>kitty --working-directory %f</command>
+    <description>Open a Kitty terminal in this folder</description>
+    <range></range>
+    <patterns>*</patterns>
+    <startup-notify/>
+    <directories/>
+  </action>
+  <action>
+    <icon>applications-editors</icon>
+    <name>Open in VSCodium</name>
+    <submenu></submenu>
+    <unique-id>aegis-002</unique-id>
+    <command>codium %f</command>
+    <description>Open this folder as a VSCodium workspace</description>
+    <range></range>
+    <patterns>*</patterns>
+    <directories/>
+  </action>
+  <action>
+    <icon>edit-cut</icon>
+    <name>Screenshot Region</name>
+    <submenu></submenu>
+    <unique-id>aegis-003</unique-id>
+    <command>aegis-screenshot region</command>
+    <description>Snip a screen region (same as Win+Shift+S)</description>
+    <range></range>
+    <patterns>*</patterns>
+    <directories/>
+    <audio-files/>
+    <image-files/>
+    <other-files/>
+    <text-files/>
+    <video-files/>
+  </action>
+  <action>
+    <icon>security-high</icon>
+    <name>Compute SHA-256</name>
+    <submenu>Integrity</submenu>
+    <unique-id>aegis-004</unique-id>
+    <command>kitty -e sh -c &quot;sha256sum %f; echo; read -r -p 'Press Enter to close'&quot;</command>
+    <description>Hash the selected files for tamper verification</description>
+    <range></range>
+    <patterns>*</patterns>
+    <audio-files/>
+    <image-files/>
+    <other-files/>
+    <text-files/>
+    <video-files/>
+  </action>
+  <action>
+    <icon>package-x-generic</icon>
+    <name>Extract Here</name>
+    <submenu></submenu>
+    <unique-id>aegis-005</unique-id>
+    <command>file-roller --extract-to=%f --extract %F</command>
+    <description>Extract archive(s) into this folder</description>
+    <range></range>
+    <patterns>*.tar;*.tar.gz;*.tgz;*.tar.bz2;*.tbz2;*.tar.xz;*.txz;*.zip;*.7z;*.rar</patterns>
+    <other-files/>
+  </action>
+  <action>
+    <icon>edit-clear</icon>
+    <name>Strip Metadata (mat2)</name>
+    <submenu>Privacy</submenu>
+    <unique-id>aegis-006</unique-id>
+    <command>kitty --hold -e sh -c 'mat2 --inplace %F &amp;&amp; echo "Metadata stripped."'</command>
+    <description>Remove EXIF/GPS/device metadata from the selected file(s) in place</description>
+    <range></range>
+    <patterns>*</patterns>
+    <audio-files/>
+    <image-files/>
+    <other-files/>
+    <text-files/>
+    <video-files/>
+  </action>
+  <action>
+    <icon>dialog-information</icon>
+    <name>Inspect Metadata (exiftool)</name>
+    <submenu>Privacy</submenu>
+    <unique-id>aegis-007</unique-id>
+    <command>kitty --hold -e exiftool %F</command>
+    <description>Show all embedded metadata without modifying the file</description>
+    <range></range>
+    <patterns>*</patterns>
+    <audio-files/>
+    <image-files/>
+    <other-files/>
+    <text-files/>
+    <video-files/>
+  </action>
+</actions>
