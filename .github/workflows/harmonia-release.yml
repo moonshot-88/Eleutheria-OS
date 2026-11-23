@@ -1,0 +1,71 @@
+name: Harmonia Release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: harmonia-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: experimental-features = nix-command flakes
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate flake and distribution invariants
+        shell: bash
+        run: |
+          set -euo pipefail
+          nix flake check
+          python scripts/validate.py
+          python scripts/check_options.py
+          python scripts/check_packages.py
+          python scripts/check_hm_options.py
+      - name: Build VM and ISO release artifacts
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: |
+          set -euo pipefail
+          nix build .#nixosConfigurations.aegis-vm.config.system.build.vm -o result-vm
+          nix build .#nixosConfigurations.aegis-iso.config.system.build.isoImage -o result-iso
+
+      - name: Set up Python for release metadata
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate SHA256SUMS.txt, release-manifest.json, and GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          VERSION=$(python -c "import json; print(json.load(open('.harmonia.json'))['version'])")
+          CHANNEL=stable
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+            TAG="$GITHUB_REF_NAME"
+          else
+            TAG="v$VERSION"
+            CHANNEL=nightly
+          fi
+          RELEASE_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
+          python scripts/harmonia_release.py --version "$VERSION" --channel "$CHANNEL" --artifact-dir "result-iso" --artifact-dir "result-vm" --output release-output --release-url "$RELEASE_URL" --release-notes "Automated Harmonia release $TAG" --publish --repo "$GITHUB_REPOSITORY" --tag "$TAG"
+
+      - name: Attest signed release provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: release-output/**

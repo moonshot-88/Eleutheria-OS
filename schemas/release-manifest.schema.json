@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://harmonia.local/schemas/release-manifest.schema.json",
+  "title": "Harmonia release manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["appId", "version", "commitSha", "releaseNotes", "channel", "artifacts", "migrationHooks"],
+  "properties": {
+    "appId": {"type": "string", "minLength": 1},
+    "version": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$"},
+    "commitSha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "releaseNotes": {"type": "string"},
+    "channel": {"enum": ["stable", "nightly"]},
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "url", "sha256", "sizeBytes"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "url": {"type": "string", "format": "uri"},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "sizeBytes": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "migrationHooks": {"type": "array", "items": {"type": "string", "minLength": 1}}
+  }
+}
