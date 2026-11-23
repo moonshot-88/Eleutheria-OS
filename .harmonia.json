@@ -1,0 +1,11 @@
+{
+  "name": "EleutheriaOS",
+  "repo": "Eleutheria-OS",
+  "version": "0.1.0",
+  "runtime": "nixos",
+  "entrypoint": "scripts/run-vm.sh",
+  "healthCheck": "python scripts/validate.py",
+  "category": "os",
+  "commitSha": null,
+  "migrationHooks": []
+}
