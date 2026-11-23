@@ -96,7 +96,7 @@ jobs:
       - name: Package the VM closure as a single archive
         run: |
           tar --dereference --create --file - --directory result-vm . \
-            | zstd --fast=1 --threads=0 --output=aegis-vm-toplevel.tar.zst
+            | zstd --fast=1 --threads=0 -o aegis-vm-toplevel.tar.zst
           ls -lh aegis-vm-toplevel.tar.zst
 
       - uses: actions/upload-artifact@v4
