@@ -91,10 +91,18 @@ jobs:
       - name: Build the VM runner (pulls the whole system closure)
         run: nix build .#vm --print-build-logs --out-link result-vm
 
+      # upload-artifact keeps a per-file manifest in Node heap and OOMs on
+      # ~100k-file store trees — ship one archive instead of the raw tree.
+      - name: Package the VM closure as a single archive
+        run: |
+          tar --dereference --create --file - --directory result-vm . \
+            | zstd --fast=1 --threads=0 --output=aegis-vm-toplevel.tar.zst
+          ls -lh aegis-vm-toplevel.tar.zst
+
       - uses: actions/upload-artifact@v4
         with:
           name: aegis-vm-toplevel
-          path: result-vm
+          path: aegis-vm-toplevel.tar.zst
           retention-days: 7
 
   build-iso:
