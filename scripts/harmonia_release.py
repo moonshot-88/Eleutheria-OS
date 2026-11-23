@@ -48,13 +48,16 @@ def collect_artifacts(directories: list[Path], output: Path) -> list[Path]:
     return sorted(collected)
 
 
-def publish(repo: str, tag: str, notes: str, files: list[Path]) -> None:
+def publish(repo: str, tag: str, notes: str, files: list[Path], prerelease: bool = False) -> None:
     paths = [str(path) for path in files]
     exists = subprocess.run(["gh", "release", "view", tag, "--repo", repo], capture_output=True, check=False)
     if exists.returncode == 0:
-        subprocess.run(["gh", "release", "upload", tag, *paths, "--repo", repo], check=True)
+        subprocess.run(["gh", "release", "upload", tag, *paths, "--repo", repo, "--clobber"], check=True)
     else:
-        subprocess.run(["gh", "release", "create", tag, *paths, "--repo", repo, "--title", tag, "--notes", notes], check=True)
+        command = ["gh", "release", "create", tag, *paths, "--repo", repo, "--title", tag, "--notes", notes]
+        if prerelease:
+            command.append("--prerelease")
+        subprocess.run(command, check=True)
 
 
 def main() -> int:
@@ -90,7 +93,7 @@ def main() -> int:
     if args.publish:
         if not args.repo or not args.tag:
             raise ValueError("--publish requires --repo and --tag")
-        publish(args.repo, args.tag, args.release_notes, [*files, checksums, manifest_path])
+        publish(args.repo, args.tag, args.release_notes, [*files, checksums, manifest_path], prerelease=(args.channel == "nightly"))
     print(json.dumps(document, indent=2, ensure_ascii=False))
     return 0
 

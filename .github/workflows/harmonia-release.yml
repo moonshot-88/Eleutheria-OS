@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,17 +26,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-
       - name: Install Python deps for the index checks
         run: pip install brotli
-
       - name: Fetch the NixOS 26.05 option/package indexes
         run: |
-          curl -sL "https://channels.nixos.org/nixos-26.05/options.json.br" \
-            -o scripts/options.json.br
-          curl -sL "https://channels.nixos.org/nixos-26.05/packages.json.br" \
-            -o scripts/packages.json.br
-
+          curl -sL "https://channels.nixos.org/nixos-26.05/options.json.br" -o scripts/options.json.br
+          curl -sL "https://channels.nixos.org/nixos-26.05/packages.json.br" -o scripts/packages.json.br
       - name: Validate flake and distribution invariants
         shell: bash
         run: |
@@ -46,18 +41,12 @@ jobs:
           python scripts/check_options.py
           python scripts/check_packages.py
           python scripts/check_hm_options.py
-
-      # Tag builds assemble the whole desktop closure — reclaim the ~14 GB
-      # of preinstalled runner toolchains first, same as build.yml.
       - name: Free disk space for the Nix store
         if: github.ref_type == 'tag'
         run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc \
-            /usr/local/lib/android /usr/local/share/boost \
-            "$AGENT_TOOLSDIRECTORY" || true
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
           sudo docker image prune --all --force || true
           df -h /
-
       - name: Build VM and ISO release artifacts
         if: github.ref_type == 'tag'
         shell: bash
@@ -66,36 +55,50 @@ jobs:
           nix build .#nixosConfigurations.aegis-vm.config.system.build.vm -o result-vm
           nix build .#nixosConfigurations.aegis-iso.config.system.build.isoImage -o result-iso
 
-      - name: Set up Python for release metadata
+      - name: Upload built release artifacts
         if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-artifacts-${{ runner.os }}
+          path: |
+            result-iso/**
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: downloaded-artifacts
+      - name: Set up Python for release metadata
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-
-      # Release assets ship from result-iso only: result-vm is a Nix store
-      # symlink whose dereferenced tree (~5 GB, duplicate filenames) cannot
-      # be collected as release files.
       - name: Generate SHA256SUMS.txt, release-manifest.json, and GitHub Release
-        if: github.ref_type == 'tag'
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          VERSION=$(python -c "import json; print(json.load(open('.harmonia.json'))['version'])")
-          CHANNEL=stable
+          BASE_VERSION=$(python -c "import json; print(json.load(open('.harmonia.json'))['version'])")
+          SHORT_SHA="${GITHUB_SHA:0:7}"
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            CHANNEL=stable
             VERSION="${GITHUB_REF_NAME#v}"
             TAG="$GITHUB_REF_NAME"
           else
-            TAG="v$VERSION"
             CHANNEL=nightly
+            VERSION="${BASE_VERSION}-nightly.${SHORT_SHA}"
+            TAG="nightly-${SHORT_SHA}"
           fi
           RELEASE_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
-          python scripts/harmonia_release.py --version "$VERSION" --channel "$CHANNEL" --artifact-dir "result-iso" --output release-output --release-url "$RELEASE_URL" --release-notes "Automated Harmonia release $TAG" --publish --repo "$GITHUB_REPOSITORY" --tag "$TAG"
-
+          python scripts/harmonia_release.py --version "$VERSION" --channel "$CHANNEL" --artifact-dir "downloaded-artifacts" --output release-output --release-url "$RELEASE_URL" --release-notes "Automated Harmonia release $TAG" --publish --repo "$GITHUB_REPOSITORY" --tag "$TAG"
       - name: Attest signed release provenance
-        if: github.ref_type == 'tag'
+        if: ${{ github.event.repository.private == false || vars.HARMONIA_ENABLE_ATTESTATIONS == 'true' }}
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: release-output/**
