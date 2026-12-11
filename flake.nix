@@ -50,6 +50,7 @@
         ./modules/desktop/menubar-and-dock.nix
         ./modules/desktop/apps-and-theming.nix
         ./modules/desktop/aegisd.nix
+        ./modules/desktop/experience.nix
         ./modules/desktop/shell-layout.nix
         ./modules/performance
         ./modules/compat/windows-apps.nix

@@ -37,7 +37,7 @@
       "floating": true,
       "exclusive": false,
       "marginBottom": 8,
-      "widgets": ["launcher", "pinnedApps", "showDesktop"]
+      "widgets": ["experienceSearch", "experienceMedia", "experienceWallpaper", "launcher", "pinnedApps", "showDesktop"]
     },
     "controlCenter": {
       "edge": "right",
@@ -89,6 +89,24 @@
       "kind": "exec",
       "exec": "rofi -show drun",
       "icon": "󰀻"
+    },
+    "experienceSearch": {
+      "label": "Search",
+      "kind": "exec",
+      "exec": "qs -c aegis ipc call experience toggle spotlight",
+      "icon": "⌕"
+    },
+    "experienceMedia": {
+      "label": "Media",
+      "kind": "exec",
+      "exec": "qs -c aegis ipc call experience toggle media",
+      "icon": "♫"
+    },
+    "experienceWallpaper": {
+      "label": "Canvas",
+      "kind": "exec",
+      "exec": "qs -c aegis ipc call experience toggle wallpaper",
+      "icon": "◈"
     },
     "pinnedApps": {
       "label": "Pinned apps",

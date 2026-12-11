@@ -1,0 +1,54 @@
+/* EleutheriaOS: translucent browser chrome, readable web content. */
+:root {
+  --eleutheria-accent: #818cf8 !important;
+  --eleutheria-accent-soft: #a5b4fc !important;
+  --toolbar-bgcolor: rgba(13, 15, 20, 0.78) !important;
+  --toolbar-color: #e5e7eb !important;
+  --toolbar-field-background-color: rgba(22, 25, 34, 0.86) !important;
+  --toolbar-field-color: #f3f4f6 !important;
+  --toolbar-field-focus-border-color: var(--eleutheria-accent) !important;
+}
+
+#navigator-toolbox,
+#nav-bar,
+#PersonalToolbar,
+#TabsToolbar {
+  background: rgba(13, 15, 20, 0.76) !important;
+  backdrop-filter: blur(22px) saturate(1.25) !important;
+  border-color: rgba(165, 180, 252, 0.16) !important;
+}
+
+#nav-bar {
+  box-shadow: none !important;
+}
+
+.tabbrowser-tab[selected] .tab-background {
+  background: rgba(129, 140, 248, 0.28) !important;
+  border-radius: 10px 10px 0 0 !important;
+}
+
+.tabbrowser-tab:hover:not([selected]) .tab-background {
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
+#urlbar-background,
+#searchbar {
+  background: rgba(22, 25, 34, 0.88) !important;
+  border: 1px solid rgba(165, 180, 252, 0.22) !important;
+  border-radius: 12px !important;
+}
+
+#urlbar[focused] > #urlbar-background {
+  border-color: var(--eleutheria-accent) !important;
+  box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.18) !important;
+}
+
+#sidebar-box,
+#sidebar-header {
+  background: rgba(13, 15, 20, 0.88) !important;
+  color: #e5e7eb !important;
+}
+
+* {
+  scrollbar-color: #818cf8 rgba(13, 15, 20, 0.5) !important;
+}

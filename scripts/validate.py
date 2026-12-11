@@ -305,8 +305,12 @@ def main() -> int:
     json_files = [
         ROOT / "dotfiles/waybar/config.jsonc",
         ROOT / "dotfiles/aegis/shell-layout.json",
+        ROOT / "dotfiles/fastfetch/config.jsonc",
     ]
-    toml_files = [ROOT / "dotfiles/satty/config.toml"] + sorted(
+    toml_files = [
+        ROOT / "dotfiles/satty/config.toml",
+        ROOT / "dotfiles/starship.toml",
+    ] + sorted(
         ROOT.rglob("*/pyproject.toml")
     )
     py_files = sorted(set(

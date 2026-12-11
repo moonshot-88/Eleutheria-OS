@@ -31,6 +31,9 @@ PAGES = {
     "programs/btop": "hm_programs_btop.html",
     "programs/zsh": "hm_programs_zsh.html",
     "programs/librewolf": "hm_programs_librewolf.html",
+    "programs/firefox": "hm_programs_firefox.html",
+    "programs/fish": "hm_programs_fish.html",
+    "programs/starship": "hm_programs_starship.html",
     "systemd": "hm_systemd.html",
     "xdg": "hm_xdg.html",
 }
@@ -75,6 +78,24 @@ USED = {
         "programs.librewolf.enable",
         "programs.librewolf.profiles",
         "programs.librewolf.policies",
+    ],
+    "programs/firefox": [
+        "programs.firefox.enable",
+        "programs.firefox.policies",
+        "programs.firefox.profiles",
+        "programs.firefox.profiles._name_.userChrome",
+        "programs.firefox.profiles._name_.userContent",
+        "programs.firefox.profiles._name_.settings",
+    ],
+    "programs/fish": [
+        "programs.fish.enable",
+        "programs.fish.interactiveShellInit",
+        "programs.fish.shellAliases",
+    ],
+    "programs/starship": [
+        "programs.starship.enable",
+        "programs.starship.enableFishIntegration",
+        "programs.starship.enableZshIntegration",
     ],
     "systemd": [
         "systemd.user.services",

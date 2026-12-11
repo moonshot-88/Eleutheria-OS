@@ -1,0 +1,33 @@
+add_newline = false
+command_timeout = 750
+format = "$username$hostname$directory$git_branch$git_status$character"
+
+[username]
+show_always = false
+style_user = "#a5b4fc"
+format = "[$user]($style) "
+
+[hostname]
+ssh_only = true
+style = "#818cf8"
+format = "[@$hostname]($style) "
+
+[directory]
+style = "bold #818cf8"
+read_only = " 󰌾"
+truncation_length = 4
+truncate_to_repo = true
+
+[git_branch]
+symbol = " "
+style = "#c084fc"
+format = "[$symbol$branch]($style) "
+
+[git_status]
+style = "#fbbf24"
+format = "([$all_status$ahead_behind]($style) )"
+
+[character]
+success_symbol = "[❯](bold #a5b4fc)"
+error_symbol = "[❯](bold #f87171)"
+vimcmd_symbol = "[❮](bold #34d399)"

@@ -48,10 +48,11 @@ jobs:
       - name: Verify Home Manager option paths against the 26.05 manual
         run: python3 scripts/check_hm_options.py
 
-      - name: Unit tests — aegisd and aegis-audit (pure stdlib)
+      - name: Unit tests — aegisd, aegis-audit and aegis-experience
         run: |
           python3 -m unittest discover -s services/aegisd/tests
           python3 -m unittest discover -s tools/aegis-audit/tests
+          python3 -m unittest discover -s tools/aegis-experience/tests
 
   evaluate:
     name: nix flake check (evaluate all targets)

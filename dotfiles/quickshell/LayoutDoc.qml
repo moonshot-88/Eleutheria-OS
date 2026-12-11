@@ -1,11 +1,5 @@
 pragma Singleton
-// ---------------------------------------------------------------------------
-// LayoutDoc — the live layout document.
-// Reads ~/.config/aegis/shell-layout.json (written by
-// modules/desktop/shell-layout.nix from aegis.shell.layout +
-// layoutOverride). watchChanges makes relocation/retheming HOT: edit the
-// JSON and every zone re-renders without restarting the shell or aegisd.
-// ---------------------------------------------------------------------------
+// Live layout + optional Matugen palette. Both files are watched independently.
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -13,19 +7,19 @@ import Quickshell.Io
 QtObject {
     id: root
 
-    // The parsed document. Shape: see dotfiles/aegis/shell-layout.json.
     property var doc: ({ "theme": {}, "zones": {}, "widgets": {} })
+    property var paletteTheme: ({})
 
-    // Convenience: stable zone order (insertion order of the JSON object).
     property var zoneOrder: {
-        var z = doc.zones || {};
-        return Object.keys(z);
+        var zones = doc.zones || {};
+        return Object.keys(zones);
     }
 
-    // Theme accessors with dark-slate fallbacks.
     function t(key, fallback) {
+        if (paletteTheme[key] !== undefined)
+            return paletteTheme[key];
         var theme = doc.theme || {};
-        return (theme[key] !== undefined) ? theme[key] : fallback;
+        return theme[key] !== undefined ? theme[key] : fallback;
     }
 
     function parse() {
@@ -38,16 +32,51 @@ QtObject {
         }
     }
 
+    function color(value) {
+        if (typeof value === "string")
+            return value;
+        if (value && typeof value.hex === "string")
+            return value.hex;
+        return undefined;
+    }
+
+    function applyPalette() {
+        try {
+            var parsed = JSON.parse(paletteView.text());
+            var colors = parsed.colors || parsed;
+            colors = colors.dark || colors;
+            var primary = color(colors.primary);
+            if (!primary)
+                return;
+            var theme = {};
+            theme.accent = primary;
+            theme.accentSoft = color(colors.primary_fixed) || color(colors.primary_container) || primary;
+            theme.bg0 = color(colors.background);
+            theme.bg1 = color(colors.surface_container) || color(colors.surface);
+            theme.bg2 = color(colors.surface_container_high) || color(colors.surface_variant);
+            theme.fg = color(colors.on_background);
+            theme.dim = color(colors.on_surface_variant);
+            paletteTheme = theme;
+        } catch (err) {
+            console.warn("LayoutDoc: Matugen palette parse failed:", err);
+        }
+    }
+
+    property var paletteView: FileView {
+        id: paletteView
+        path: Quickshell.env("HOME") + "/.local/share/aegis/theme.json"
+        watchChanges: true
+        onLoaded: root.applyPalette()
+        onFileChanged: Qt.callLater(root.applyPalette)
+    }
+
     property var view: FileView {
         id: view
         path: Quickshell.env("HOME") + "/.config/aegis/shell-layout.json"
         watchChanges: true
         onLoaded: root.parse()
-        onFileChanged: {
-            // FileView reloads automatically; parse the fresh text.
-            Qt.callLater(root.parse);
-        }
-        onLoadFailed: function (error) {
+        onFileChanged: Qt.callLater(root.parse)
+        onLoadFailed: function(error) {
             console.warn("LayoutDoc: layout file missing:", path, error);
         }
     }

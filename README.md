@@ -152,16 +152,21 @@ this README at `/AEGIS-README.md`.
 | Layer | Piece | Implementation |
 | --- | --- | --- |
 | Compositor | Hyprland (Wayland) | 12px corners, 3-pass blur, indigo borders, ease-out/spring animations, VRR |
-| Global menu bar | Waybar, 28 px | OS logo menu, workspaces, active window title, centered clock, telemetry pills: VPN/kill-switch, firewall, CPU, RAM, temp, network, audio, battery, tray |
-| Dock | nwg-dock-hyprland | floating, translucent, autohide (700 ms), pinned apps + running indicators |
-| Spotlight | Rofi (Wayland) | `Super` or `Alt+Space`; drun/run/window/filebrowser, fuzzy match |
+| Global menu bar | Quickshell zones, 28 px | OS logo menu, workspaces, active window title, telemetry, VPN, volume, clock, tray; relocatable through one JSON schema |
+| Dock | Quickshell floating zone | Search/media/wallpaper controls, classic launcher, pinned apps; position and widgets remain data-driven |
+| Spotlight | Quickshell + `aegis-experience` | `Alt+Space` or `Super+Space`: installed apps, local system actions, explicit DuckDuckGo fallback; Super alone keeps Rofi |
+| Media & canvas | Quickshell + playerctl/LRCLIB/awww/Matugen | `Super+N` media/lyrics; `Super+W` image/video wallpaper and live accent palettes |
 | Lock | hyprlock + hypridle | blurred wallpaper, indigo pill input, 5 min auto-lock, 15 min suspend |
 
 **Keybindings (Windows 10 map):**
 
 | Keys | Action |
 | --- | --- |
-| `Super` / `Alt+Space` | Spotlight launcher |
+| `Super` | Classic Rofi application launcher |
+| `Alt+Space` / `Super+Space` | EleutheriaOS glass Spotlight |
+| `Super+N` | Media transport and LRCLIB lyrics |
+| `Super+W` | Local image/video wallpaper and Matugen palette picker |
+| `Super+Shift+G` | NixOS generation browser and explicitly confirmed boot rollback |
 | `Super+E` | Thunar file manager |
 | `Super+Shift+S` | Region screenshot → satty annotation → clipboard + `~/Pictures/Screenshots` |
 | `PrtSc` / `Super+PrtSc` | Full-screen / active-window screenshot |
@@ -380,6 +385,44 @@ DLLs are auto-installed on first run (best-effort). `.exe` files open
 with `aegis-win` from Thunar by association; Bottles is included for
 prefix management.
 
+### 4.9 Liberation experience (0.3.0)
+
+The `aegis-experience` package is a pure-stdlib argv/JSON backend beside
+`aegisd`. It never interpolates user input into a shell command. Quickshell
+calls it for five real services:
+
+- **Media:** playerctl/MPRIS metadata and play/pause/previous/next controls.
+  The panel polls only while visible.
+- **Lyrics:** an explicit LRCLIB request when the track changes, with local
+  XDG caching, plain/synced results, and active-line scrolling. No network
+  match means an honest unavailable state, not generated lyrics.
+- **Canvas:** files under `~/Pictures/Wallpapers`; images/GIFs use `awww`,
+  local videos use silent looping `mpvpaper`. Image selection runs Matugen,
+  atomically writes `~/.local/share/aegis/theme.json`, and hot-loads supported
+  shell theme tokens. Wallpaper success is preserved if palette generation
+  fails, with a visible warning.
+- **Spotlight:** local actions plus `.desktop` applications from NixOS and
+  XDG profile paths. Terminal applications open in Kitty. `web:...` or an
+  unmatched query opens a labelled DuckDuckGo search; no local AI provider
+  is claimed.
+- **Generations:** exact `system-N-link` discovery, numeric re-entry, and
+  `pkexec .../switch-to-configuration boot`. Rollback changes the next boot
+  only and reports that reboot is required.
+
+Firefox receives translucent chrome CSS, tracking/telemetry debloating, and
+force-installed uBlock Origin (its initial extension download needs network).
+LibreWolf remains the higher-hardening browser. Kitty opens Fish with
+Starship; fastfetch, btop, cava, unimatrix, easyeffects, and `nvd` are also
+installed. Set `aegis.experience.enable = false` to omit this layer or
+`aegis.experience.videoWallpapers = false` to omit only mpvpaper.
+
+Not represented as ready: native YouTube Music/Wallpaper Engine clients,
+depth-mask segmentation, local-LLM answers, true infinite 2D wallpaper
+coordinates, or a verified Zen Internet installation.
+
+For a Windows-first external-SSD test with no partitioning, follow
+[docs/EXTERNAL-SSD-TESTING.md](docs/EXTERNAL-SSD-TESTING.md).
+
 ---
 
 ## 5. Dual-boot install (Windows on drive 1, EleutheriaOS on drive 2)
@@ -519,19 +562,20 @@ Rebuild: `sudo nixos-rebuild switch --flake /etc/nixos#aegis-desktop`
 - cross-check that every file referenced from Nix (`dotfiles/`,
   `scripts/`, `readFile ./…sh`) exists
 - **unit tests**: `services/aegisd/tests` (33) + `tools/aegis-audit/tests`
-  (23) — fixture-driven parsers, scoring, and JSON-RPC dispatch; pure
-  stdlib, run anywhere including Windows
+  (23) + `tools/aegis-experience/tests` (30) — fixture-driven parsers,
+  scoring, JSON-RPC dispatch, media/lyrics/wallpaper/Spotlight actions, and
+  explicitly confirmed rollback; pure stdlib, run anywhere including Windows
 - `scripts/check_options.py` — asserts **every NixOS option path used in
   the repo** (156 paths) against the official `nixos-26.05`
   `options.json` index (catches renames like `dnscrypt-proxy2` →
   `dnscrypt-proxy`; downloads the index on first run)
 - `scripts/check_packages.py` — same for **every package attribute**
-  (106 attrs) against the official `packages.json` (caught
+  (117 attrs) against the official `packages.json` (caught
   `rofi-wayland` merging into `rofi`, `pkgs.xfce.*` flattening, the
-  `linux_hardened` removal, and the 26.05 `wineWowPackages` →
-  `wine64Packages` rename)
+  `linux_hardened` removal, the 26.05 `wineWowPackages` →
+  `wine64Packages` rename, and the `swww` → `awww` successor)
 - `scripts/check_hm_options.py` — asserts **every Home Manager option
-  path** (37 paths) against the release-26.05 option manual (HM keeps a
+  path** (49 paths) against the release-26.05 option manual (HM keeps a
   separate index from NixOS; pages are cached as `scripts/hm_*.html`)
 
 On a Nix machine, the deeper gates are:
@@ -543,7 +587,8 @@ nix build .#vm       # full build of the VM closure
 
 **CI:** `.github/workflows/build.yml` runs all of it on every push —
 `scripts/validate.py`, the three index checks, the `aegisd` +
-`aegis-audit` unit tests, then `nix flake check --no-build`, a full
+`aegis-audit` + `aegis-experience` unit tests, then
+`nix flake check --no-build`, a full
 `.#vm` closure build, and (on `main`) a full ISO build uploaded as an
 artifact. Push the repo to GitHub and evaluation is verified without a
 local Nix install.

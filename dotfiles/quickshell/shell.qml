@@ -29,6 +29,20 @@ ShellRoot {
         }
     }
 
+    Experience {
+        id: experienceOverlay
+    }
+
+    // Experience surface:
+    //   qs -c aegis ipc call experience toggle spotlight
+    //   qs -c aegis ipc call experience show media|wallpaper|rollback
+    IpcHandler {
+        target: "experience"
+        function toggle(name: string) { experienceOverlay.toggle(name); }
+        function show(name: string) { experienceOverlay.show(name); }
+        function hide() { experienceOverlay.hide(); }
+    }
+
     // External control surface:
     //   qs -c aegis ipc call zones toggle controlCenter
     //   qs -c aegis ipc call zones toggle processDrawer

@@ -1,3 +1,4 @@
 singleton LayoutDoc 1.0 LayoutDoc.qml
 singleton Aegisd 1.0 Aegisd.qml
 singleton ZoneRegistry 1.0 ZoneRegistry.qml
+singleton ExperienceBackend 1.0 ExperienceBackend.qml

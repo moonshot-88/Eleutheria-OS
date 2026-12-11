@@ -1,0 +1,11 @@
+/* Keep pages opaque/readable; only native web controls inherit the palette. */
+:root {
+  scrollbar-color: #818cf8 #161922;
+  scrollbar-width: thin;
+  accent-color: #818cf8;
+}
+
+::selection {
+  background: #818cf8;
+  color: #0d0f14;
+}

@@ -292,6 +292,22 @@ in
     };
 
     # ------------------------------------------------------------------
+    # Liberation experience: media, lyrics, canvas, Spotlight and recovery.
+    # ------------------------------------------------------------------
+    experience = {
+      enable = mkOption {
+        type = types.bool;
+        default = true;
+        description = "Install the glass experience backend, browser and terminal suite.";
+      };
+      videoWallpapers = mkOption {
+        type = types.bool;
+        default = true;
+        description = "Install mpvpaper for local silent looping video wallpapers.";
+      };
+    };
+
+    # ------------------------------------------------------------------
     # Layout-agnostic shell: relocatable zones/widgets fed by aegisd.
     # ------------------------------------------------------------------
     shell = {

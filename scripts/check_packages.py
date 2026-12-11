@@ -44,6 +44,8 @@ USED = [
     "wl-clipboard-rs", "papirus-icon-theme", "adw-gtk3", "bibata-cursors",
     "libsForQt5.qt5ct", "qt6Packages.qt6ct", "lxqt.pavucontrol-qt", "imv", "mpv",
     "zathura", "fastfetch", "file-roller", "adwaita-qt",
+    "awww", "matugen", "mpvpaper", "easyeffects", "cava", "unimatrix",
+    "starship", "fish", "firefox", "nvd", "xdg-utils",
     "thunar-archive-plugin", "thunar-media-tags-plugin", "thunar-volman",
     # browser / sandbox
     "librewolf", "firejail", "bubblewrap", "usbguard", "usbguard-notifier",

@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aegis-experience"
+version = "0.3.0"
+description = "EleutheriaOS media, lyrics, wallpaper, Spotlight, and generation backend"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+aegis-experience = "aegis_experience.cli:main"
+
+[tool.setuptools]
+packages = ["aegis_experience"]
