@@ -374,6 +374,11 @@ def main() -> int:
         check_balanced(p, line_comment="//")
         checked["qml"] += 1
 
+    # Hyprland 0.55 migration regressions and Aero Snap package wiring.
+    from check_hyprland_config import check_repository as check_hyprland_repository
+    errors.extend(check_hyprland_repository(ROOT))
+    checked["hyprland"] = 1
+
     total = sum(checked.values())
     print(f"EleutheriaOS validation — {total} files checked {checked}")
     if errors:

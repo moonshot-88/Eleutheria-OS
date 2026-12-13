@@ -1,0 +1,169 @@
+name: EleutheriaOS candidate ISO
+
+# Isolated audit-repair pipeline. It never publishes a release and never uses
+# the stable aegis-os-iso artifact name. Heavy Nix work stays on GitHub runners.
+on:
+  push:
+    branches: ['candidate/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eleutheria-candidate-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  AEGIS_NIX_CONFIG: |
+    experimental-features = nix-command flakes
+    accept-flake-config = true
+    substituters = https://cache.nixos.org https://nix-community.cachix.org
+    trusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=
+
+jobs:
+  candidate:
+    name: Verify config and build candidate ISO
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run offline structural and Hyprland regression checks
+        run: python3 scripts/validate.py
+
+      - name: Install Python dependency for option indexes
+        run: pip install brotli
+
+      - name: Verify NixOS and Home Manager options and packages
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location \
+            "https://channels.nixos.org/nixos-26.05/options.json.br" \
+            -o scripts/options.json.br
+          curl --fail --silent --show-error --location \
+            "https://channels.nixos.org/nixos-26.05/packages.json.br" \
+            -o scripts/packages.json.br
+          python3 scripts/check_options.py
+          python3 scripts/check_packages.py
+          python3 scripts/check_hm_options.py
+
+      - name: Run daemon, audit and experience unit tests
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s services/aegisd/tests
+          python3 -m unittest discover -s tools/aegis-audit/tests
+          python3 -m unittest discover -s tools/aegis-experience/tests
+
+      # Desktop closures exhaust the default runner disk. These toolchains are
+      # unrelated to the Nix build and are safe to remove from the disposable VM.
+      - name: Free disk space for the Nix store
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc \
+            /usr/local/lib/android /usr/local/share/boost \
+            "$AGENT_TOOLSDIRECTORY" || true
+          sudo docker image prune --all --force || true
+          df -h /
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: ${{ env.AEGIS_NIX_CONFIG }}
+
+      - name: Resolve and record reproducible flake inputs
+        run: |
+          set -euo pipefail
+          nix flake lock
+          nix flake metadata --json > flake-metadata.json
+          nix flake check --no-build --print-build-logs
+
+      - name: Verify generated config with the exact Hyprland package
+        run: bash scripts/verify-hyprland-config.sh
+
+      - name: Build the candidate ISO
+        run: nix build .#iso --print-build-logs --out-link result-iso
+
+      - name: Package separately named candidate and build evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          SOURCES=(result-iso/iso/*.iso)
+          if [[ ${#SOURCES[@]} -ne 1 ]]; then
+            echo "Expected exactly one built ISO; found ${#SOURCES[@]}" >&2
+            exit 1
+          fi
+
+          BASE_VERSION="$(python3 -c "import json; print(json.load(open('.harmonia.json'))['version'])")"
+          HYPRLAND_VERSION="$(result-hyprland/bin/Hyprland --version | awk 'NR == 1 { print $2 }')"
+          if [[ ! "$HYPRLAND_VERSION" =~ ^[0-9A-Za-z._-]+$ ]]; then
+            echo "Could not determine a safe Hyprland version string" >&2
+            exit 1
+          fi
+
+          CANDIDATE_ISO="eleutheriaos-${BASE_VERSION}-hyprland-${HYPRLAND_VERSION}-candidate-${GITHUB_SHA::12}-x86_64-linux.iso"
+          SOURCE_ISO="$(basename "${SOURCES[0]}")"
+          mkdir -p candidate-output/evidence
+          cp --reflink=auto "${SOURCES[0]}" "candidate-output/$CANDIDATE_ISO"
+          cp flake.lock flake-metadata.json candidate-output/evidence/
+          CONFIG_REF='.#nixosConfigurations.aegis-iso.config.home-manager.users.aegis.xdg.configFile."hypr/hyprland.conf".source'
+          cp "$(nix eval --raw "$CONFIG_REF")" candidate-output/evidence/hyprland.conf
+
+          SHA256="$(sha256sum "candidate-output/$CANDIDATE_ISO" | awk '{ print $1 }')"
+          SIZE_BYTES="$(stat -c '%s' "candidate-output/$CANDIDATE_ISO")"
+          NIXPKGS_REV="$(jq -r '.nodes.nixpkgs.locked.rev // empty' flake.lock)"
+          printf '%s  %s\n' "$SHA256" "$CANDIDATE_ISO" > "candidate-output/$CANDIDATE_ISO.sha256"
+          file "candidate-output/$CANDIDATE_ISO" > candidate-output/evidence/iso-file-identification.txt
+
+          export BASE_VERSION HYPRLAND_VERSION CANDIDATE_ISO SOURCE_ISO
+          export SHA256 SIZE_BYTES NIXPKGS_REV
+          python3 - <<'PY'
+          import json
+          import os
+          import pathlib
+
+          metadata = {
+              "schemaVersion": 1,
+              "project": "EleutheriaOS",
+              "status": "candidate-not-boot-tested",
+              "baseVersion": os.environ["BASE_VERSION"],
+              "hyprlandVersion": os.environ["HYPRLAND_VERSION"],
+              "candidateFile": os.environ["CANDIDATE_ISO"],
+              "sourceFile": os.environ["SOURCE_ISO"],
+              "sizeBytes": int(os.environ["SIZE_BYTES"]),
+              "sha256": os.environ["SHA256"],
+              "buildTarget": ".#iso",
+              "configuration": "nixosConfigurations.aegis-iso",
+              "nixpkgsRevision": os.environ["NIXPKGS_REV"],
+              "sourceCommit": os.environ["GITHUB_SHA"],
+              "repository": os.environ["GITHUB_REPOSITORY"],
+              "runId": os.environ["GITHUB_RUN_ID"],
+              "graphicalBootTested": False,
+          }
+          pathlib.Path("candidate-output/evidence/build-metadata.json").write_text(
+              json.dumps(metadata, indent=2) + "\n", encoding="utf-8"
+          )
+          PY
+
+          {
+            echo "## EleutheriaOS ISO candidate"
+            echo
+            echo "- File: \`$CANDIDATE_ISO\`"
+            echo "- Size: \`$SIZE_BYTES bytes\`"
+            echo "- SHA-256: \`$SHA256\`"
+            echo "- Hyprland: \`$HYPRLAND_VERSION\`"
+            echo "- Nixpkgs: \`$NIXPKGS_REV\`"
+            echo "- Graphical boot test: **NOT TESTED**"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload candidate ISO without replacing stable artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: eleutheriaos-0.3.0-hyprland-candidate
+          path: candidate-output/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
