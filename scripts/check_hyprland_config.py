@@ -123,9 +123,26 @@ def check_config(text: str) -> list[str]:
 
 
 def check_repository(root: pathlib.Path = ROOT) -> list[str]:
-    """Check the authoritative config and Aero Snap's source/package wiring."""
+    """Check the authoritative config, session startup and Aero Snap wiring."""
     config_path = root / CONFIG
-    errors = [f"{CONFIG}: {error}" for error in check_config(config_path.read_text(encoding="utf-8"))]
+    config_text = config_path.read_text(encoding="utf-8")
+    errors = [f"{CONFIG}: {error}" for error in check_config(config_text)]
+
+    code_lines = [line for _, line in _code_lines(config_text)]
+    session_target = "exec-once = systemctl --user start graphical-session.target"
+    if session_target not in code_lines:
+        errors.append(f"{CONFIG}: non-UWSM sessions must start graphical-session.target")
+    elif "exec-once = dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE HYPRLAND_INSTANCE_SIGNATURE" in code_lines:
+        if code_lines.index(session_target) < code_lines.index("exec-once = dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE HYPRLAND_INSTANCE_SIGNATURE"):
+            errors.append(f"{CONFIG}: graphical-session.target must start after session environment import")
+
+    shell_module = (root / "modules/desktop/shell-layout.nix").read_text(encoding="utf-8")
+    unit_section = shell_module.split("Service = {", 1)[0]
+    unit_after = next((line for line in unit_section.splitlines() if "After =" in line), "")
+    if '"aegisd.service"' not in unit_after:
+        errors.append("modules/desktop/shell-layout.nix: aegisd ordering belongs in the Unit section")
+    if "After =" in shell_module.split("Service = {", 1)[1].split("};", 1)[0]:
+        errors.append("modules/desktop/shell-layout.nix: systemd ignores After in the Service section")
 
     snap = (root / "scripts/aerosnap.sh").read_text(encoding="utf-8")
     for dispatcher in ("setfloating", "settiled", "resizewindowpixel", "movewindowpixel"):

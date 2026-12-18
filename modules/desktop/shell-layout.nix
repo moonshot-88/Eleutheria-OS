@@ -41,14 +41,12 @@ in
           Unit = {
             Description = "AegisOS Quickshell (layout-driven)";
             PartOf = [ "graphical-session.target" ];
-            After = [ "graphical-session.target" ];
+            After = [ "graphical-session.target" "aegisd.service" ];
           };
           Service = {
             ExecStart = "${pkgs.quickshell}/bin/qs -c aegis";
             Restart = "on-failure";
             RestartSec = 2;
-            # aegisd must be reachable first; the socket unit orders it.
-            After = [ "aegisd.service" ];
           };
           Install.WantedBy = [ "graphical-session.target" ];
         };
