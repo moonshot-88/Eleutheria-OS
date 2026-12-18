@@ -42,6 +42,25 @@ def check_repository(root: pathlib.Path = ROOT) -> list[str]:
     ):
         if required not in start:
             errors.append(f"StartMenu.qml: missing {required}")
+    hypr = _read(root, QML_DIR / "HyprClients.qml", errors)
+    for required in (
+        '["hyprctl", "-j", "workspaces"]',
+        '["hyprctl", "-j", "activeworkspace"]',
+        '["hyprctl", "-j", "clients"]',
+        '"dispatch", "focuswindow", "address:" + address',
+        '"dispatch", "workspace", String(id)',
+        'if (busy)',
+    ):
+        if required not in hypr:
+            errors.append(f"HyprClients.qml: missing {required}")
+    if '"sh", "-c"' in hypr:
+        errors.append("Hyprland actions must not use a shell")
+
+    pins = _read(root, QML_DIR / "PinnedApps.qml", errors)
+    if '"sh", "-c"' in pins or '"hyprctl", "dispatch", "exec", appId' in pins:
+        errors.append("PinnedApps.qml: desktop IDs must not be executed through hyprctl")
+    if "AppLauncher.launchDesktop(desktopId)" not in pins:
+        errors.append("PinnedApps.qml: desktop pins must use desktop launching")
     return errors
 
 

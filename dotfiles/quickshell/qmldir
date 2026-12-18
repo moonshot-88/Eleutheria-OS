@@ -3,6 +3,7 @@ singleton Aegisd 1.0 Aegisd.qml
 singleton ZoneRegistry 1.0 ZoneRegistry.qml
 singleton ExperienceBackend 1.0 ExperienceBackend.qml
 singleton AppLauncher 1.0 AppLauncher.qml
+singleton HyprClients 1.0 HyprClients.qml
 AuditScore AuditScore.qml
 Clock Clock.qml
 ExecButton ExecButton.qml
@@ -17,8 +18,9 @@ SliderCompat SliderCompat.qml
 Spacer Spacer.qml
 SpotlightPanel SpotlightPanel.qml
 StartMenu StartMenu.qml
+TaskView TaskView.qml
 Tray Tray.qml
-WipPanel WipPanel.qml
 WallpaperPanel WallpaperPanel.qml
 WidgetLoader WidgetLoader.qml
+WipPanel WipPanel.qml
 Zone Zone.qml
