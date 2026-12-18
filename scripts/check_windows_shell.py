@@ -2,6 +2,7 @@
 """Static safety and honesty contracts for the Windows-style shell."""
 from __future__ import annotations
 
+import json
 import pathlib
 import sys
 
@@ -42,6 +43,7 @@ def check_repository(root: pathlib.Path = ROOT) -> list[str]:
     ):
         if required not in start:
             errors.append(f"StartMenu.qml: missing {required}")
+
     hypr = _read(root, QML_DIR / "HyprClients.qml", errors)
     for required in (
         '["hyprctl", "-j", "workspaces"]',
@@ -61,6 +63,51 @@ def check_repository(root: pathlib.Path = ROOT) -> list[str]:
         errors.append("PinnedApps.qml: desktop IDs must not be executed through hyprctl")
     if "AppLauncher.launchDesktop(desktopId)" not in pins:
         errors.append("PinnedApps.qml: desktop pins must use desktop launching")
+
+    button = _read(root, QML_DIR / "WindowsButton.qml", errors)
+    if '"qs", "-c", "aegis", "ipc", "call", "windows", "toggle", spec.action' not in button:
+        errors.append("WindowsButton.qml: fixed windows IPC argv is required")
+    overlay = _read(root, QML_DIR / "WindowsShell.qml", errors)
+    for required in ("StartMenu", "TaskView", "SettingsPanel", "WipPanel", "IN PROGRESS"):
+        if required not in overlay and required != "IN PROGRESS":
+            errors.append(f"WindowsShell.qml: missing {required}")
+    shell = _read(root, QML_DIR / "shell.qml", errors)
+    if 'target: "windows"' not in shell or "WindowsShell" not in shell:
+        errors.append("shell.qml: windows IPC target and overlay are required")
+    widget_loader = _read(root, QML_DIR / "WidgetLoader.qml", errors)
+    if 'kind === "windows"' not in widget_loader or "WindowsButton" not in widget_loader:
+        errors.append("WidgetLoader.qml: windows widget mapping is required")
+    rpc = _read(root, QML_DIR / "RpcWidget.qml", errors)
+    if 'property string zoneEdge' not in rpc or 'anchors.bottom: root.zoneEdge === "bottom" ? parent.top : undefined' not in rpc:
+        errors.append("RpcWidget.qml: bottom taskbar popups must open upward")
+
+    layout_path = root / "dotfiles/aegis/shell-layout.json"
+    try:
+        layout = json.loads(layout_path.read_text(encoding="utf-8"))
+        zones = layout["zones"]
+        if zones["topBar"]["visible"] is not False or zones["dock"]["visible"] is not False:
+            errors.append("shell-layout.json: old top bar and dock must be hidden")
+        bar = zones["bottomTaskbar"]
+        expected_widgets = [
+            "windowsStart", "windowsSearch", "windowsTaskView", "pinnedApps",
+            "spacer", "tray", "volume", "vpnShield", "clock", "showDesktop",
+        ]
+        if bar.get("edge") != "bottom" or bar.get("visible") is not True:
+            errors.append("bottomTaskbar: visible bottom edge is required")
+        if bar.get("floating") is not False or bar.get("exclusive") is not True:
+            errors.append("bottomTaskbar: non-floating exclusive geometry is required")
+        if not 40 <= int(bar.get("height", 0)) <= 48:
+            errors.append("bottomTaskbar: height must be 40–48 pixels")
+        if bar.get("widgets") != expected_widgets:
+            errors.append("bottomTaskbar: widget order does not match the approved taskbar")
+        for widget_id, action in (("windowsStart", "start"), ("windowsSearch", "search"), ("windowsTaskView", "taskview")):
+            spec = layout["widgets"].get(widget_id, {})
+            if spec.get("kind") != "windows" or spec.get("action") != action:
+                errors.append(f"{widget_id}: fixed windows action {action} is required")
+    except FileNotFoundError:
+        errors.append("dotfiles/aegis/shell-layout.json: required file is missing")
+    except (json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
+        errors.append(f"shell-layout.json: invalid Windows taskbar schema: {exc}")
     return errors
 
 

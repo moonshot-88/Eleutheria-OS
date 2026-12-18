@@ -35,6 +35,17 @@ ShellRoot {
         id: experienceOverlay
     }
 
+    WindowsShell {
+        id: windowsOverlay
+    }
+
+    IpcHandler {
+        target: "windows"
+        function show(name: string) { windowsOverlay.show(name); }
+        function toggle(name: string) { windowsOverlay.toggle(name); }
+        function hide() { windowsOverlay.hide(); }
+    }
+
     // Experience surface:
     //   qs -c aegis ipc call experience toggle spotlight
     //   qs -c aegis ipc call experience show media|wallpaper|rollback

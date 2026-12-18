@@ -25,7 +25,7 @@
     "topBar": {
       "edge": "top",
       "height": 28,
-      "visible": true,
+      "visible": false,
       "floating": false,
       "exclusive": true,
       "widgets": ["osMenu", "workspaces", "windowTitle", "spacer", "telemetryPill", "vpnShield", "volume", "clock", "tray"]
@@ -33,11 +33,19 @@
     "dock": {
       "edge": "bottom",
       "height": 56,
-      "visible": true,
+      "visible": false,
       "floating": true,
       "exclusive": false,
       "marginBottom": 8,
       "widgets": ["experienceSearch", "experienceMedia", "experienceWallpaper", "launcher", "pinnedApps", "showDesktop"]
+    },
+    "bottomTaskbar": {
+      "edge": "bottom",
+      "height": 44,
+      "visible": true,
+      "floating": false,
+      "exclusive": true,
+      "widgets": ["windowsStart", "windowsSearch", "windowsTaskView", "pinnedApps", "spacer", "tray", "volume", "vpnShield", "clock", "showDesktop"]
     },
     "controlCenter": {
       "edge": "right",
@@ -107,6 +115,24 @@
       "kind": "exec",
       "exec": "qs -c aegis ipc call experience toggle wallpaper",
       "icon": "◈"
+    },
+    "windowsStart": {
+      "label": "Eleutheria",
+      "kind": "windows",
+      "action": "start",
+      "icon": "E"
+    },
+    "windowsSearch": {
+      "label": "Search — IN PROGRESS",
+      "kind": "windows",
+      "action": "search",
+      "icon": "⌕"
+    },
+    "windowsTaskView": {
+      "label": "Task View",
+      "kind": "windows",
+      "action": "taskview",
+      "icon": "▦"
     },
     "pinnedApps": {
       "label": "Pinned apps",

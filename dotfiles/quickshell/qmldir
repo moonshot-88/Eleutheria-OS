@@ -22,5 +22,7 @@ TaskView TaskView.qml
 Tray Tray.qml
 WallpaperPanel WallpaperPanel.qml
 WidgetLoader WidgetLoader.qml
+WindowsButton WindowsButton.qml
+WindowsShell WindowsShell.qml
 WipPanel WipPanel.qml
 Zone Zone.qml

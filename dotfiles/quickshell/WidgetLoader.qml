@@ -34,6 +34,8 @@ Loader {
             return rpcComp;
         if (kind === "exec-json")
             return execJsonComp;
+        if (kind === "windows")
+            return windowsComp;
         return unknownComp;
     }
 
@@ -62,6 +64,7 @@ Loader {
         id: rpcComp
         RpcWidget {
             spec: loader.spec
+            zoneEdge: loader.zoneEdge
             expandedZone: loader.zoneHeight > 100 || loader.zoneEdge === "left"
                           || loader.zoneEdge === "right"
         }
@@ -69,6 +72,10 @@ Loader {
     Component {
         id: execJsonComp
         AuditScore { spec: loader.spec }
+    }
+    Component {
+        id: windowsComp
+        WindowsButton { spec: loader.spec }
     }
     Component {
         id: unknownComp

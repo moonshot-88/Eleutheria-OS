@@ -13,6 +13,7 @@ Item {
     id: root
     property var spec: ({})
     property bool expandedZone: false
+    property string zoneEdge: "top"
 
     property var response: null
     property bool expanded: false
@@ -126,11 +127,13 @@ Item {
         HoverHandler { id: hover }
     }
 
-    // Drop-down detail under the pill (bar zones only).
+    // Drop-down detail beside the pill. Bottom taskbar popups open upward.
     Rectangle {
         visible: !root.expandedZone && root.expanded && root.response
-        anchors.top: parent.bottom
-        anchors.topMargin: 6
+        anchors.top: root.zoneEdge === "bottom" ? undefined : parent.bottom
+        anchors.bottom: root.zoneEdge === "bottom" ? parent.top : undefined
+        anchors.topMargin: root.zoneEdge === "bottom" ? 0 : 6
+        anchors.bottomMargin: root.zoneEdge === "bottom" ? 6 : 0
         anchors.right: parent.right
         width: Math.max(300, root.detailImplicitWidth + 20)
         height: root.detailImplicitHeight + 20
