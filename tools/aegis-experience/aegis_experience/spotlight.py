@@ -59,8 +59,14 @@ def installed_applications(roots: list[pathlib.Path] | None = None) -> list[dict
             identity = (values["Name"], tuple(command))
             if command and identity not in seen:
                 seen.add(identity)
-                applications.append({"name": values["Name"], "comment": values.get("Comment", ""), "command": command, "action": "exec"})
-    return applications
+                applications.append({
+                    "name": values["Name"],
+                    "comment": values.get("Comment", ""),
+                    "command": command,
+                    "action": "exec",
+                    "desktop_id": entry.name,
+                })
+    return sorted(applications, key=lambda app: (app["name"].casefold(), app["desktop_id"]))
 
 
 def _web(query: str) -> dict:

@@ -37,6 +37,17 @@ class SpotlightTests(unittest.TestCase):
         self.assertEqual(len(apps), 1)
         self.assertEqual(apps[0]["command"], ["kitty", "-e", "btop"])
 
+    def test_desktop_discovery_exposes_stable_launch_id(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "thunar.desktop").write_text(
+                "[Desktop Entry]\nName=Files\nExec=thunar %F\n",
+                encoding="utf-8",
+            )
+            apps = spotlight.installed_applications([root])
+        self.assertEqual(apps[0]["desktop_id"], "thunar.desktop")
+        self.assertEqual(apps[0]["command"], ["thunar"])
+
     def test_web_prefix_is_explicit(self):
         result = spotlight.query("web:weather in london")
         self.assertEqual(result["provider"], "Web")

@@ -7,7 +7,7 @@ import pathlib
 import subprocess
 import sys
 
-USAGE = "usage: aegis-experience media|lyrics|wallpaper|spotlight|generations <action> [arguments]"
+USAGE = "usage: aegis-experience media|lyrics|wallpaper|spotlight|generations|apps <action> [arguments]"
 
 
 def emit(data=None, error=None) -> dict:
@@ -48,6 +48,8 @@ def dispatch(args: list[str]):
         return {"generations": generations.discover()}
     if domain == "generations" and len(rest) >= 2 and rest[0] == "rollback":
         return generations.rollback(int(rest[1]), confirm="--confirm" in rest[2:])
+    if domain == "apps" and rest == ["list"]:
+        return {"applications": spotlight.installed_applications()}
     raise LookupError(USAGE)
 
 

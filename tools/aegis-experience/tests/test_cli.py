@@ -38,6 +38,28 @@ class CliTests(unittest.TestCase):
         self.assertEqual(result["returncode"], 127)
         self.assertTrue(result["stderr"])
 
+    def test_apps_list_reuses_spotlight_discovery(self):
+        from unittest import mock
+
+        records = [{
+            "name": "Files", "comment": "File manager",
+            "command": ["thunar"], "action": "exec",
+            "desktop_id": "thunar.desktop",
+        }]
+        with mock.patch("aegis_experience.spotlight.installed_applications", return_value=records):
+            self.assertEqual(cli.dispatch(["apps", "list"]), {"applications": records})
+
+    def test_apps_list_main_emits_success_envelope(self):
+        from unittest import mock
+
+        output = io.StringIO()
+        with mock.patch("aegis_experience.spotlight.installed_applications", return_value=[]):
+            with contextlib.redirect_stdout(output):
+                code = cli.main(["apps", "list"])
+        result = json.loads(output.getvalue())
+        self.assertEqual(code, 0)
+        self.assertEqual(result, {"ok": True, "data": {"applications": []}, "error": None})
+
 
 if __name__ == "__main__":
     unittest.main()
