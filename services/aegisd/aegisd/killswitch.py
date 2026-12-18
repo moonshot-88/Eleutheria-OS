@@ -96,14 +96,17 @@ class KillSwitch:
     """killswitch.* method implementations."""
 
     def __init__(self, sys_root: str = "/sys",
-                 helper: str = "aegis-killswitch-sys") -> None:
+                 helper: str | None = None) -> None:
         self.sys_root = sys_root
-        self.helper = helper  # sudoers-wrapped bind/unbind helper
+        # sudoers-wrapped bind/unbind helper; absolute path supplied by Nix.
+        self.helper = helper or os.environ.get(
+            "AEGIS_KILLSWITCH_SYS", "aegis-killswitch-sys"
+        )
 
     async def list(self, audio=None) -> dict:
         rc, out, _err = 0, "", ""
         try:
-            out = await _run("rfkill", "-J")
+            out = await _run(os.environ.get("AEGIS_RFKILL", "rfkill"), "-J")
         except RpcError:
             rc = 1
         switches = (
@@ -154,7 +157,7 @@ class KillSwitch:
         if target in ("wifi", "bluetooth"):
             action = "unblock" if enable else "block"
             rfkill_type = "wlan" if target == "wifi" else "bluetooth"
-            await _run(SUDO, "-n", "rfkill", action, rfkill_type)
+            await _run(SUDO, "-n", os.environ.get("AEGIS_RFKILL", "rfkill"), action, rfkill_type)
             return {"target": target, "enabled": enable}
         if target == "webcam":
             return await self._set_webcam(enable)

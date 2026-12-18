@@ -90,15 +90,17 @@ lib.mkIf config.aegis.desktop.enable {
         # rail far above that, catching leaks without killing healthy
         # operation.
         MemoryMax = "96M";
-        # Exact allow-listed sudo probes require sudo's setuid transition.
-        # Keep the other filesystem and privilege boundaries below intact.
+        # Exact allow-listed sudo probes require sudo's host setuid
+        # transition. Mount-namespace directives (ProtectSystem,
+        # ProtectHome, PrivateTmp, ReadWritePaths) break that transition
+        # in an unprivileged user service, so do not reintroduce them here.
         NoNewPrivileges = false;
-        ProtectSystem = "strict";
-        # In a user service %t is that user's XDG_RUNTIME_DIR. The daemon
-        # must create aegisd.sock there even though the rest is read-only.
-        ReadWritePaths = [ "%t" ];
-        ProtectHome = "read-only";
-        PrivateTmp = true;
+        Environment = [
+          "AEGIS_NFT=${pkgs.nftables}/bin/nft"
+          "AEGIS_WG=${pkgs.wireguard-tools}/bin/wg"
+          "AEGIS_RFKILL=${pkgs.util-linux}/bin/rfkill"
+          "AEGIS_KILLSWITCH_SYS=${killswitchHelper}"
+        ];
       };
       Install.WantedBy = [ "graphical-session.target" ];
     };

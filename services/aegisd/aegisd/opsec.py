@@ -208,7 +208,10 @@ class OpsecProbe:
         )
 
     async def firewall(self) -> dict:
-        rc, out, err = await _run(SUDO, "-n", "nft", "-j", "list", "ruleset")
+        nft = os.environ.get("AEGIS_NFT", "nft")
+        rc, out, err = await _run(
+            SUDO, "-n", nft, "-j", "list", "ruleset"
+        )
         if rc != 0:
             return {"available": False, "reason": err.strip() or _PRIV_HINT}
         summary = parse_nft_ruleset(out)
@@ -216,7 +219,8 @@ class OpsecProbe:
         return summary
 
     async def vpn(self) -> dict:
-        rc, out, err = await _run(SUDO, "-n", "wg", "show", "all", "dump")
+        wg = os.environ.get("AEGIS_WG", "wg")
+        rc, out, err = await _run(SUDO, "-n", wg, "show", "all", "dump")
         if rc != 0:
             return {"available": False, "reason": err.strip() or _PRIV_HINT,
                     "interfaces": []}
