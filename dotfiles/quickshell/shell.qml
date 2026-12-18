@@ -47,8 +47,8 @@ ShellRoot {
     }
 
     // Experience surface:
-    //   qs -c aegis ipc call experience toggle spotlight
-    //   qs -c aegis ipc call experience show media|wallpaper|rollback
+    //   qs -c aegis ipc call -- experience toggle spotlight
+    //   qs -c aegis ipc call -- experience show media|wallpaper|rollback
     IpcHandler {
         target: "experience"
         function toggle(name: string) { experienceOverlay.toggle(name); }
@@ -57,8 +57,8 @@ ShellRoot {
     }
 
     // External control surface:
-    //   qs -c aegis ipc call zones toggle controlCenter
-    //   qs -c aegis ipc call zones toggle processDrawer
+    //   qs -c aegis ipc call -- zones toggle controlCenter
+    //   qs -c aegis ipc call -- zones toggle processDrawer
     IpcHandler {
         target: "zones"
         function toggle(name: string) { ZoneRegistry.toggle(name); }

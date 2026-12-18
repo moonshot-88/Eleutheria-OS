@@ -65,8 +65,8 @@ def check_repository(root: pathlib.Path = ROOT) -> list[str]:
         errors.append("PinnedApps.qml: desktop pins must use desktop launching")
 
     button = _read(root, QML_DIR / "WindowsButton.qml", errors)
-    if '"qs", "-c", "aegis", "ipc", "call", "windows", "toggle", spec.action' not in button:
-        errors.append("WindowsButton.qml: fixed windows IPC argv is required")
+    if '"qs", "-c", "aegis", "ipc", "call", "--", "windows", "toggle", spec.action' not in button:
+        errors.append("WindowsButton.qml: parameterized windows IPC requires the -- argument separator")
     overlay = _read(root, QML_DIR / "WindowsShell.qml", errors)
     for required in ("StartMenu", "TaskView", "SettingsPanel", "WipPanel", "IN PROGRESS"):
         if required not in overlay and required != "IN PROGRESS":

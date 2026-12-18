@@ -48,6 +48,30 @@ class SpotlightTests(unittest.TestCase):
         self.assertEqual(apps[0]["desktop_id"], "thunar.desktop")
         self.assertEqual(apps[0]["command"], ["thunar"])
 
+    def test_desktop_actions_do_not_replace_the_main_application(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "thunar.desktop").write_text(
+                "[Desktop Entry]\n"
+                "Name=Thunar File Manager\n"
+                "Comment=Browse the filesystem\n"
+                "Exec=thunar %F\n"
+                "[Desktop Action trash]\n"
+                "Name=Trash\n"
+                "Exec=thunar trash:///\n",
+                encoding="utf-8",
+            )
+            apps = spotlight.installed_applications([root])
+        self.assertEqual(apps[0]["name"], "Thunar File Manager")
+        self.assertEqual(apps[0]["command"], ["thunar"])
+
+    def test_parameterized_ipc_actions_use_argument_separator(self):
+        for action in spotlight.ACTIONS:
+            command = action["command"]
+            with self.subTest(action=action["name"]):
+                if command[:5] == ["qs", "-c", "aegis", "ipc", "call"] and len(command) > 7:
+                    self.assertEqual(command[5], "--")
+
     def test_web_prefix_is_explicit(self):
         result = spotlight.query("web:weather in london")
         self.assertEqual(result["provider"], "Web")

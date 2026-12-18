@@ -28,7 +28,7 @@ Rectangle {
         onTapped: {
             if (["start", "search", "taskview", "settings"].indexOf(button.spec.action) < 0)
                 return;
-            launcher.command = ["qs", "-c", "aegis", "ipc", "call", "windows", "toggle", spec.action];
+            launcher.command = ["qs", "-c", "aegis", "ipc", "call", "--", "windows", "toggle", spec.action];
             launcher.running = true;
         }
     }

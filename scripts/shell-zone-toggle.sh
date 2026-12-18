@@ -6,7 +6,7 @@ set -euo pipefail
 zone="${1:?usage: aegis-shell-zone-toggle <zoneName>}"
 
 if command -v qs >/dev/null 2>&1; then
-    qs -c aegis ipc call zones toggle "$zone"
+    qs -c aegis ipc call -- zones toggle "$zone"
 else
     notify-send "AegisOS" "quickshell (qs) not found — is the quickshell backend enabled?"
 fi

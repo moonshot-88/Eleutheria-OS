@@ -1,7 +1,7 @@
 pragma Singleton
 // ---------------------------------------------------------------------------
 // ZoneRegistry — runtime map zoneName -> Zone instance, plus the toggle
-// surface used by the `qs -c aegis ipc call zones toggle <name>` command
+// surface used by the `qs -c aegis ipc call -- zones toggle <name>` command
 // (wired to Hyprland keybinds via scripts/shell-zone-toggle.sh).
 // ---------------------------------------------------------------------------
 import QtQuick

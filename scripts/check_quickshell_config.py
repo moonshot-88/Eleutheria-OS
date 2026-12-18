@@ -76,6 +76,18 @@ def check_repository(root: pathlib.Path = ROOT) -> list[str]:
         errors.append(f"{QML_DIR}/Zone.qml: Variants requires a declared modelData property on the zone delegate")
     if "delegate: WidgetLoader {\n                    required property var modelData" not in zone:
         errors.append(f"{QML_DIR}/Zone.qml: widget delegates must shadow the zone's modelData with their own modelData")
+    ipc_roots = (root / "dotfiles", root / "docs", root / "scripts/shell-zone-toggle.sh")
+    for ipc_root in ipc_roots:
+        paths = [ipc_root] if ipc_root.is_file() else sorted(ipc_root.rglob("*"))
+        for path in paths:
+            if not path.is_file() or path.suffix not in {".conf", ".json", ".md", ".qml", ".sh"}:
+                continue
+            text = path.read_text(encoding="utf-8")
+            for number, line in enumerate(text.splitlines(), 1):
+                if "ipc call" in line and "ipc call --" not in line:
+                    errors.append(
+                        f"{path.relative_to(root).as_posix()}:{number}: Quickshell IPC requires -- before target arguments"
+                    )
     return errors
 
 

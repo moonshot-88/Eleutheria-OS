@@ -101,19 +101,19 @@
     "experienceSearch": {
       "label": "Search",
       "kind": "exec",
-      "exec": "qs -c aegis ipc call experience toggle spotlight",
+      "exec": "qs -c aegis ipc call -- experience toggle spotlight",
       "icon": "⌕"
     },
     "experienceMedia": {
       "label": "Media",
       "kind": "exec",
-      "exec": "qs -c aegis ipc call experience toggle media",
+      "exec": "qs -c aegis ipc call -- experience toggle media",
       "icon": "♫"
     },
     "experienceWallpaper": {
       "label": "Canvas",
       "kind": "exec",
-      "exec": "qs -c aegis ipc call experience toggle wallpaper",
+      "exec": "qs -c aegis ipc call -- experience toggle wallpaper",
       "icon": "◈"
     },
     "windowsStart": {

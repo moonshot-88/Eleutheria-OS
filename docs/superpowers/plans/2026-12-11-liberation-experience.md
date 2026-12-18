@@ -114,7 +114,7 @@ Expected: all experience tests PASS with zero network access.
 
 **Interfaces:**
 - `ExperienceBackend.call(args: list[str], callback: function)` runs `aegis-experience` argv and returns its parsed JSON envelope.
-- IPC: `qs -c aegis ipc call experience toggle spotlight|media|wallpaper|rollback`.
+- IPC: `qs -c aegis ipc call -- experience toggle spotlight|media|wallpaper|rollback`.
 
 - [ ] **Step 1: Implement the backend adapter**
 

@@ -9,11 +9,11 @@ import urllib.parse
 
 ACTIONS = [
     {"name": "Lock computer", "keywords": "lock screen secure", "action": "lock", "command": ["aegis-lock"], "comment": "Lock the session and protect new USB devices"},
-    {"name": "Wallpaper & colors", "keywords": "wallpaper background theme colors matugen", "action": "wallpaper", "command": ["qs", "-c", "aegis", "ipc", "call", "experience", "show", "wallpaper"], "comment": "Choose a local image or video and regenerate accents"},
-    {"name": "Media & lyrics", "keywords": "music media player lyrics song", "action": "media", "command": ["qs", "-c", "aegis", "ipc", "call", "experience", "show", "media"], "comment": "Control the current MPRIS player"},
-    {"name": "Updates & rollback", "keywords": "updates history generations rollback undo", "action": "rollback", "command": ["qs", "-c", "aegis", "ipc", "call", "experience", "show", "rollback"], "comment": "Inspect NixOS generations and choose a boot state"},
+    {"name": "Wallpaper & colors", "keywords": "wallpaper background theme colors matugen", "action": "wallpaper", "command": ["qs", "-c", "aegis", "ipc", "call", "--", "experience", "show", "wallpaper"], "comment": "Choose a local image or video and regenerate accents"},
+    {"name": "Media & lyrics", "keywords": "music media player lyrics song", "action": "media", "command": ["qs", "-c", "aegis", "ipc", "call", "--", "experience", "show", "media"], "comment": "Control the current MPRIS player"},
+    {"name": "Updates & rollback", "keywords": "updates history generations rollback undo", "action": "rollback", "command": ["qs", "-c", "aegis", "ipc", "call", "--", "experience", "show", "rollback"], "comment": "Inspect NixOS generations and choose a boot state"},
     {"name": "Privacy audit", "keywords": "privacy security audit tracking opsec", "action": "exec", "command": ["kitty", "-e", "aegis-audit", "--fix"], "comment": "Score privacy leaks and print exact remediations"},
-    {"name": "Control center", "keywords": "settings controls wifi audio telemetry", "action": "settings", "command": ["qs", "-c", "aegis", "ipc", "call", "zones", "toggle", "controlCenter"], "comment": "Audio, hardware kill-switches, telemetry and VPN"},
+    {"name": "Control center", "keywords": "settings controls wifi audio telemetry", "action": "settings", "command": ["qs", "-c", "aegis", "ipc", "call", "--", "zones", "toggle", "controlCenter"], "comment": "Audio, hardware kill-switches, telemetry and VPN"},
 ]
 
 
@@ -40,8 +40,15 @@ def installed_applications(roots: list[pathlib.Path] | None = None) -> list[dict
             continue
         for entry in root.glob("*.desktop"):
             values = {}
+            section = ""
             try:
-                for line in entry.read_text(encoding="utf-8", errors="replace").splitlines():
+                for raw_line in entry.read_text(encoding="utf-8", errors="replace").splitlines():
+                    line = raw_line.strip()
+                    if line.startswith("[") and line.endswith("]"):
+                        section = line
+                        continue
+                    if section != "[Desktop Entry]":
+                        continue
                     if "=" in line and not line.startswith("#"):
                         key, value = line.split("=", 1)
                         values[key] = value

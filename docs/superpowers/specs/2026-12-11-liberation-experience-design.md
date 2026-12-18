@@ -19,7 +19,7 @@ Keep the existing Hyprland → Quickshell → local backend boundaries.
 
 ## Data flow
 
-1. A keybinding or dock control invokes `qs -c aegis ipc call experience toggle <view>`.
+1. A keybinding or dock control invokes `qs -c aegis ipc call -- experience toggle <view>`.
 2. QML starts `aegis-experience <domain> <action> ...` with an argv array, never a shell-built command string.
 3. The backend returns `{ "ok": bool, "data": ..., "error": ... }`. Empty lyrics, missing players, absent wallpapers, unavailable Matugen, and unsupported rollback environments are normal states, not crashes.
 4. Wallpaper selection activates `awww` for static images or `mpvpaper` for videos, then runs Matugen when installed and atomically writes the resulting palette for shell consumers. The shipped fallback palette remains valid when Matugen is unavailable.

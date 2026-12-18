@@ -384,8 +384,8 @@ git commit -m "feat: wire taskbar to real Hyprland windows"
 - Modify: `scripts/check_windows_shell.py`
 
 **Interfaces:**
-- `WindowsButton.spec: object` reads only fixed `spec.action` values `start`, `search`, `taskview`, and `settings` and sends `qs -c aegis ipc call windows toggle <action>`.
-- IPC: `qs -c aegis ipc call windows show start|search|taskview|settings`, `toggle <name>`, and `hide`.
+- `WindowsButton.spec: object` reads only fixed `spec.action` values `start`, `search`, `taskview`, and `settings` and sends `qs -c aegis ipc call -- windows toggle <action>`.
+- IPC: `qs -c aegis ipc call -- windows show start|search|taskview|settings`, `toggle <name>`, and `hide`.
 - `WindowsShell.view: string`, `visible: bool`, `show(name)`, `toggle(name)`, and `hide()` own focus, Escape, outside-click dismissal, and component switching.
 - Layout adds `kind: "windows"` and retains all existing schema fields for future relocation.
 
@@ -414,7 +414,7 @@ Use collected errors rather than bare assertions in the final checker. Also requ
 `WindowsButton.qml` renders a compact square/lightly rounded button using existing theme tokens. On click, reject actions outside the fixed allowlist and run:
 
 ```qml
-launcher.command = ["qs", "-c", "aegis", "ipc", "call", "windows", "toggle", spec.action];
+launcher.command = ["qs", "-c", "aegis", "ipc", "call", "--", "windows", "toggle", spec.action];
 launcher.running = true;
 ```
 
@@ -584,7 +584,7 @@ command -v gtk-launch ffmpeg rg nmap wireshark lynis -> each present
 aegis-experience apps list    -> ok:true and real desktop_id records
 ```
 
-Exercise `qs -c aegis ipc call windows show start|search|taskview|settings` and `hide`; capture each state. Click/launch Files and Terminal, obtain their real Hyprland client addresses, and verify Task View lists them and focus changes to the selected address. Launch a desktop pin and verify a client appears. Open Restart confirmation, cancel it, and verify the guest remains running. Dismiss panels with Close and Escape. Preserve logs and screenshots named with the candidate SHA prefix.
+Exercise `qs -c aegis ipc call -- windows show start|search|taskview|settings` and `hide`; capture each state. Click/launch Files and Terminal, obtain their real Hyprland client addresses, and verify Task View lists them and focus changes to the selected address. Launch a desktop pin and verify a client appears. Open Restart confirmation, cancel it, and verify the guest remains running. Dismiss panels with Close and Escape. Preserve logs and screenshots named with the candidate SHA prefix.
 
 - [ ] **Step 5: Perform the final visual and evidence audit**
 
