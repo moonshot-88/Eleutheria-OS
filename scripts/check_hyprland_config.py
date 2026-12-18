@@ -159,6 +159,8 @@ def check_repository(root: pathlib.Path = ROOT) -> list[str]:
         errors.append("dotfiles/quickshell/Experience.qml: the visible panel content must own keyboard focus")
     if "aegisShellTheme" not in shell_module or '"colors": {}' not in shell_module:
         errors.append("modules/desktop/shell-layout.nix: create a writable empty palette before Quickshell starts")
+    if "lib.hm.dag" in shell_module or "config.lib.dag.entryAfter" not in shell_module:
+        errors.append("modules/desktop/shell-layout.nix: Home Manager DAG helpers come from the user module's config.lib.dag")
 
     snap = (root / "scripts/aerosnap.sh").read_text(encoding="utf-8")
     for dispatcher in ("setfloating", "settiled", "resizewindowpixel", "movewindowpixel"):

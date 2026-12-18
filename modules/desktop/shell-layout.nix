@@ -22,14 +22,14 @@ in
 
     environment.systemPackages = lib.mkIf isQuickshell [ pkgs.quickshell ];
 
-    home-manager.users.${user} = { ... }: {
+    home-manager.users.${user} = { config, ... }: {
       # The merged layout the renderer actually reads.
       xdg.configFile."aegis/shell-layout.json".text =
         builtins.toJSON finalLayout;
 
       # FileView warns when its optional Matugen palette does not exist.
       # Seed an empty writable palette once; wallpaper updates replace it.
-      home.activation.aegisShellTheme = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      home.activation.aegisShellTheme = config.lib.dag.entryAfter [ "writeBoundary" ] ''
         $DRY_RUN_CMD mkdir -p "$HOME/.local/share/aegis"
         if [ ! -f "$HOME/.local/share/aegis/theme.json" ]; then
           $DRY_RUN_CMD printf '%s\n' '{"colors": {}}' > "$HOME/.local/share/aegis/theme.json"
