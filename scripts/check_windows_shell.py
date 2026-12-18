@@ -81,6 +81,19 @@ def check_repository(root: pathlib.Path = ROOT) -> list[str]:
     if 'property string zoneEdge' not in rpc or 'anchors.bottom: root.zoneEdge === "bottom" ? parent.top : undefined' not in rpc:
         errors.append("RpcWidget.qml: bottom taskbar popups must open upward")
 
+    utilities = _read(root, pathlib.Path("modules/desktop/utilities.nix"), errors)
+    required_packages = {
+        "ffmpeg", "fd", "ripgrep", "sqlite", "p7zip", "unzip", "rsync",
+        "usbutils", "pciutils", "smartmontools", "nmap", "tcpdump",
+        "wireshark", "socat", "mtr", "dig", "whois", "lynis", "openssl",
+    }
+    for package in sorted(required_packages):
+        if package not in utilities:
+            errors.append(f"utilities.nix: missing approved package {package}")
+    for forbidden in ("clamav", "clamtk", "metasploit", "john", "hashcat"):
+        if forbidden in utilities:
+            errors.append(f"utilities.nix: forbidden out-of-scope package {forbidden}")
+
     layout_path = root / "dotfiles/aegis/shell-layout.json"
     try:
         layout = json.loads(layout_path.read_text(encoding="utf-8"))

@@ -51,6 +51,7 @@
         ./modules/desktop/apps-and-theming.nix
         ./modules/desktop/aegisd.nix
         ./modules/desktop/experience.nix
+        ./modules/desktop/utilities.nix
         ./modules/desktop/shell-layout.nix
         ./modules/performance
         ./modules/compat/windows-apps.nix

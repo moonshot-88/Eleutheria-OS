@@ -47,6 +47,10 @@ USED = [
     "awww", "matugen", "mpvpaper", "easyeffects", "cava", "unimatrix",
     "starship", "fish", "firefox", "nvd", "xdg-utils", "gtk3",
     "thunar-archive-plugin", "thunar-media-tags-plugin", "thunar-volman",
+    # desktop media / diagnostics / defensive analysis
+    "ffmpeg", "fd", "ripgrep", "sqlite", "p7zip", "unzip", "rsync",
+    "usbutils", "pciutils", "smartmontools",
+    "nmap", "tcpdump", "wireshark", "socat", "mtr", "dig", "whois", "lynis", "openssl",
     # browser / sandbox
     "librewolf", "firejail", "bubblewrap", "usbguard", "usbguard-notifier",
     # security / storage
