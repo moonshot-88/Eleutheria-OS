@@ -120,7 +120,10 @@ class PrivilegedProbeTests(unittest.IsolatedAsyncioTestCase):
 
     def test_user_service_does_not_create_a_mount_namespace(self):
         repo = pathlib.Path(__file__).resolve().parents[3]
-        module = (repo / "modules/desktop/aegisd.nix").read_text()
+        service_module = repo / "modules/desktop/aegisd.nix"
+        if not service_module.exists():
+            self.skipTest("repository-level module is outside the package source")
+        module = service_module.read_text()
         service = module.split("systemd.user.services.aegisd =", 1)[1]
 
         self.assertNotRegex(
