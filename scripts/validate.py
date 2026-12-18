@@ -383,6 +383,10 @@ def main() -> int:
     errors.extend(check_quickshell_repository(ROOT))
     checked["quickshell"] = 1
 
+    from check_windows_shell import check_repository as check_windows_shell_repository
+    errors.extend(check_windows_shell_repository(ROOT))
+    checked["windowsShell"] = 1
+
     total = sum(checked.values())
     print(f"EleutheriaOS validation — {total} files checked {checked}")
     if errors:

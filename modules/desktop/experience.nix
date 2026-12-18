@@ -19,6 +19,7 @@ in
 lib.mkIf (config.aegis.desktop.enable && cfg.enable) {
   environment.systemPackages = [
     aegis-experience
+    pkgs.gtk3
     pkgs.awww
     pkgs.matugen
     pkgs.easyeffects
