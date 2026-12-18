@@ -96,7 +96,7 @@ Item {
                 width: resultList.width
                 implicitHeight: 64
                 radius: 12
-                color: resultList.currentIndex === index ? "#38818cf8" : (rowHover.containsMouse ? "#18ffffff" : "transparent")
+                color: resultList.currentIndex === index ? "#38818cf8" : (rowHover.hovered ? "#18ffffff" : "transparent")
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left

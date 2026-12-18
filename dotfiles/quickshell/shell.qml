@@ -11,19 +11,20 @@ import Quickshell.Io
 ShellRoot {
     id: root
 
-    // One clone per connected monitor.
+    // One non-visual scope per connected monitor. PanelWindow is not an
+    // Item, so both levels use Variants rather than QtQuick's Repeater.
     Variants {
         model: Quickshell.screens
 
-        delegate: Item {
+        delegate: Scope {
             id: perScreen
+            required property var modelData
             property var scr: modelData
 
-            Repeater {
+            Variants {
                 model: LayoutDoc.zoneOrder
 
                 delegate: Zone {
-                    zoneName: modelData
                     screen: perScreen.scr
                 }
             }

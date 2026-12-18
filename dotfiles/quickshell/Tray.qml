@@ -2,6 +2,7 @@
 // service. Items render at 16px; left click activates, right click opens
 // the item's own menu where the host app provides one.
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.SystemTray

@@ -144,6 +144,22 @@ def check_repository(root: pathlib.Path = ROOT) -> list[str]:
     if "After =" in shell_module.split("Service = {", 1)[1].split("};", 1)[0]:
         errors.append("modules/desktop/shell-layout.nix: systemd ignores After in the Service section")
 
+    daemon_module = (root / "modules/desktop/aegisd.nix").read_text(encoding="utf-8")
+    if 'ProtectSystem = "strict";' in daemon_module and 'ReadWritePaths = [ "%t" ];' not in daemon_module:
+        errors.append("modules/desktop/aegisd.nix: strict hardening must leave the user runtime directory writable for aegisd.sock")
+    if "NoNewPrivileges = true;" in daemon_module:
+        errors.append("modules/desktop/aegisd.nix: NoNewPrivileges blocks the exact allow-listed sudo probes")
+    if "pkgs.pulseaudio" not in daemon_module:
+        errors.append("modules/desktop/aegisd.nix: audio.state requires the pactl client from pulseaudio")
+
+    experience = (root / "dotfiles/quickshell/Experience.qml").read_text(encoding="utf-8")
+    if "    Keys.onEscapePressed: root.hide()\n}" in experience:
+        errors.append("dotfiles/quickshell/Experience.qml: Keys handlers cannot attach to a non-Item PanelWindow")
+    if "focus: root.visible" not in experience:
+        errors.append("dotfiles/quickshell/Experience.qml: the visible panel content must own keyboard focus")
+    if "aegisShellTheme" not in shell_module or '"colors": {}' not in shell_module:
+        errors.append("modules/desktop/shell-layout.nix: create a writable empty palette before Quickshell starts")
+
     snap = (root / "scripts/aerosnap.sh").read_text(encoding="utf-8")
     for dispatcher in ("setfloating", "settiled", "resizewindowpixel", "movewindowpixel"):
         if dispatcher not in snap:

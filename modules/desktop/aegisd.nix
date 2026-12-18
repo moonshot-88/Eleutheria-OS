@@ -56,7 +56,7 @@ let
 in
 lib.mkIf config.aegis.desktop.enable {
 
-  environment.systemPackages = [ aegisd ];
+  environment.systemPackages = [ aegisd pkgs.pulseaudio ];
 
   # Exact-match sudo grants for aegisd's privileged probes.
   security.sudo.extraRules = [
@@ -90,10 +90,13 @@ lib.mkIf config.aegis.desktop.enable {
         # rail far above that, catching leaks without killing healthy
         # operation.
         MemoryMax = "96M";
-        # Hardening: the daemon only reads /proc, /sys and speaks to
-        # user-owned sockets and allow-listed sudo probes.
-        NoNewPrivileges = true;
+        # Exact allow-listed sudo probes require sudo's setuid transition.
+        # Keep the other filesystem and privilege boundaries below intact.
+        NoNewPrivileges = false;
         ProtectSystem = "strict";
+        # In a user service %t is that user's XDG_RUNTIME_DIR. The daemon
+        # must create aegisd.sock there even though the rest is read-only.
+        ReadWritePaths = [ "%t" ];
         ProtectHome = "read-only";
         PrivateTmp = true;
       };

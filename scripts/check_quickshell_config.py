@@ -40,6 +40,42 @@ def check_repository(root: pathlib.Path = ROOT) -> list[str]:
         text = path.read_text(encoding="utf-8")
         if "IpcHandler" in text and "import Quickshell.Io" not in text:
             errors.append(f"{QML_DIR}/{path.name}: IpcHandler requires import Quickshell.Io")
+        if "ToolTip." in text and "import QtQuick.Controls" not in text:
+            errors.append(f"{QML_DIR}/{path.name}: ToolTip requires import QtQuick.Controls")
+        if "wrap: Text.Wrap" in text:
+            errors.append(f"{QML_DIR}/{path.name}: Text uses wrapMode, not the non-existent wrap property")
+        if "containsMouse" in text:
+            errors.append(f"{QML_DIR}/{path.name}: HoverHandler exposes hovered, not MouseArea.containsMouse")
+
+    rpc_widget = (directory / "RpcWidget.qml").read_text(encoding="utf-8")
+    if "property var data:" in rpc_widget or "root.data" in rpc_widget:
+        errors.append(
+            f"{QML_DIR}/RpcWidget.qml: RPC payloads must use response; Item.data is QML's built-in content property"
+        )
+    if "property var response: null" not in rpc_widget:
+        errors.append(f"{QML_DIR}/RpcWidget.qml: declare a null RPC response property")
+    for component in ("telemetryComp", "audioComp", "vpnComp", "killswitchComp", "procsComp"):
+        if f"id: {component}" not in rpc_widget:
+            errors.append(f"{QML_DIR}/RpcWidget.qml: missing schema-specific {component}")
+    if "function detailComponent()" not in rpc_widget or "sourceComponent: root.detailComponent()" not in rpc_widget:
+        errors.append(
+            f"{QML_DIR}/RpcWidget.qml: instantiate only the renderer matching the current RPC schema"
+        )
+    if "detailColumn.implicit" in rpc_widget:
+        errors.append(f"{QML_DIR}/RpcWidget.qml: Component-local detailColumn ids are out of scope")
+    if "property int detailImplicitHeight:" not in rpc_widget:
+        errors.append(f"{QML_DIR}/RpcWidget.qml: expose detail dimensions through root properties")
+
+    shell = (directory / "shell.qml").read_text(encoding="utf-8")
+    if "Repeater {" in shell:
+        errors.append(f"{QML_DIR}/shell.qml: PanelWindow zones require Variants, not an Item-only Repeater")
+    if "delegate: Scope {" not in shell or "required property var modelData" not in shell:
+        errors.append(f"{QML_DIR}/shell.qml: each screen needs a Scope with a declared modelData property")
+    zone = (directory / "Zone.qml").read_text(encoding="utf-8")
+    if "required property string modelData" not in zone or "zoneName: modelData" not in zone:
+        errors.append(f"{QML_DIR}/Zone.qml: Variants requires a declared modelData property on the zone delegate")
+    if "delegate: WidgetLoader {\n                    required property var modelData" not in zone:
+        errors.append(f"{QML_DIR}/Zone.qml: widget delegates must shadow the zone's modelData with their own modelData")
     return errors
 
 

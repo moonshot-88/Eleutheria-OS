@@ -6,6 +6,7 @@
 // killswitch.list, procs.top.
 // ---------------------------------------------------------------------------
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 
 Item {
@@ -13,12 +14,14 @@ Item {
     property var spec: ({})
     property bool expandedZone: false
 
-    property var data: null
+    property var response: null
     property bool expanded: false
+    property int detailImplicitWidth: 300
+    property int detailImplicitHeight: 80
 
     implicitWidth: expandedZone ? 340
                                 : (pillRow.implicitWidth + 16)
-    implicitHeight: expandedZone ? detailColumn.implicitHeight + 16
+    implicitHeight: expandedZone ? detailImplicitHeight + 16
                                  : 22
 
     function rpc() { return spec.rpc || ""; }
@@ -28,19 +31,19 @@ Item {
     Component.onCompleted: {
         Aegisd.poll(root, rpc(), params(),
                     spec.poll_ms || 2000,
-                    function (result) { if (result) root.data = result; });
+                    function (result) { if (result) root.response = result; });
     }
 
     function act(method, params) {
         Aegisd.call(method, params, function () {
             Aegisd.call(rpc(), root.params(),
-                        function (r) { if (r) root.data = r; });
+                        function (r) { if (r) root.response = r; });
         });
     }
 
     // ---- pill summary text per method -------------------------------------
     function pillText() {
-        var d = root.data;
+        var d = root.response;
         var icon = (spec.icon ? spec.icon + " " : "");
         if (!d)
             return icon + "…";
@@ -84,7 +87,7 @@ Item {
     }
 
     function pillColor() {
-        var d = root.data;
+        var d = root.response;
         if (!d)
             return LayoutDoc.t("dim", "#9ca3af");
         if (rpc() === "opsec.vpn") {
@@ -125,12 +128,12 @@ Item {
 
     // Drop-down detail under the pill (bar zones only).
     Rectangle {
-        visible: !root.expandedZone && root.expanded && root.data
+        visible: !root.expandedZone && root.expanded && root.response
         anchors.top: parent.bottom
         anchors.topMargin: 6
         anchors.right: parent.right
-        width: Math.max(300, detailColumn.implicitWidth + 20)
-        height: detailColumn.implicitHeight + 20
+        width: Math.max(300, root.detailImplicitWidth + 20)
+        height: root.detailImplicitHeight + 20
         radius: LayoutDoc.t("radius", 10)
         color: LayoutDoc.t("bg1", "#161922")
         border.color: LayoutDoc.t("bg2", "#1f2430")
@@ -153,12 +156,36 @@ Item {
     }
 
     // ---- the detail view, shared by both presentations ---------------------
+    // A Loader must select the schema before instantiation. `visible: false`
+    // does not stop QML bindings in the other RPC renderers from evaluating.
+    function detailComponent() {
+        if (!response)
+            return null;
+        if (rpc() === "telemetry.snapshot")
+            return telemetryComp;
+        if (rpc() === "audio.state")
+            return audioComp;
+        if (rpc() === "opsec.vpn")
+            return vpnComp;
+        if (rpc() === "killswitch.list")
+            return killswitchComp;
+        if (rpc() === "procs.top")
+            return procsComp;
+        return null;
+    }
+
     Component {
         id: detailComp
 
         ColumnLayout {
             id: detailColumn
             spacing: 6
+            onImplicitWidthChanged: root.detailImplicitWidth = implicitWidth
+            onImplicitHeightChanged: root.detailImplicitHeight = implicitHeight
+            Component.onCompleted: {
+                root.detailImplicitWidth = implicitWidth;
+                root.detailImplicitHeight = implicitHeight;
+            }
 
             Text {
                 text: root.spec.label || root.rpc()
@@ -167,195 +194,216 @@ Item {
                 font.pixelSize: LayoutDoc.t("fontSize", 12) + 1
             }
 
-            // telemetry.snapshot ------------------------------------------------
-            GridLayout {
-                visible: root.rpc() === "telemetry.snapshot" && root.data
-                columns: 2
-                columnSpacing: 12
-                rowSpacing: 2
+            Loader {
+                Layout.fillWidth: true
+                sourceComponent: root.detailComponent()
+            }
+        }
+    }
 
-                Repeater {
-                    model: (root.data && root.data.cpu) ? root.data.cpu.cores : []
-                    delegate: Text {
-                        text: "cpu" + modelData.core + "  " +
-                              Math.round(modelData.pct) + "%  " +
-                              Math.round(modelData.mhz) + "MHz"
+    Component {
+        id: telemetryComp
+
+        GridLayout {
+            columns: 2
+            columnSpacing: 12
+            rowSpacing: 2
+
+            Repeater {
+                model: (root.response && root.response.cpu) ? root.response.cpu.cores : []
+                delegate: Text {
+                    required property var modelData
+                    text: "cpu" + modelData.core + "  " +
+                          Math.round(modelData.pct) + "%  " +
+                          Math.round(modelData.mhz) + "MHz"
+                    color: LayoutDoc.t("fg", "#e5e7eb")
+                    font.family: LayoutDoc.t("monoFamily", "monospace")
+                    font.pixelSize: 11
+                }
+            }
+            Text {
+                text: "RAM " + (root.response && root.response.mem ? root.response.mem.used_mb : 0) +
+                      " / " + (root.response && root.response.mem ? root.response.mem.total_mb : 0) + " MB"
+                color: LayoutDoc.t("dim", "#9ca3af")
+                font.pixelSize: 11
+                Layout.columnSpan: 2
+            }
+            Text {
+                visible: !!(root.response && root.response.gpu && root.response.gpu.length > 0)
+                text: visible ? ("GPU " + root.response.gpu[0].temp_c + "°C  " +
+                      (root.response.gpu[0].util_pct || 0) + "%") : ""
+                color: LayoutDoc.t("dim", "#9ca3af")
+                font.pixelSize: 11
+                Layout.columnSpan: 2
+            }
+        }
+    }
+
+    Component {
+        id: audioComp
+
+        ColumnLayout {
+            spacing: 4
+
+            Repeater {
+                model: root.response && root.response.sinks ? root.response.sinks : []
+                delegate: RowLayout {
+                    required property var modelData
+                    spacing: 8
+                    Text {
+                        text: modelData.description
                         color: LayoutDoc.t("fg", "#e5e7eb")
-                        font.family: LayoutDoc.t("monoFamily", "monospace")
                         font.pixelSize: 11
+                        Layout.preferredWidth: 140
+                        elide: Text.ElideRight
                     }
-                }
-                Text {
-                    text: "RAM " + (root.data ? root.data.mem.used_mb : 0) +
-                          " / " + (root.data ? root.data.mem.total_mb : 0) + " MB"
-                    color: LayoutDoc.t("dim", "#9ca3af")
-                    font.pixelSize: 11
-                    Layout.columnSpan: 2
-                }
-                Text {
-                    visible: root.data && root.data.gpu && root.data.gpu.length > 0
-                    text: visible ? ("GPU " + root.data.gpu[0].temp_c + "°C  " +
-                          (root.data.gpu[0].util_pct || 0) + "%") : ""
-                    color: LayoutDoc.t("dim", "#9ca3af")
-                    font.pixelSize: 11
-                    Layout.columnSpan: 2
-                }
-            }
-
-            // audio.state --------------------------------------------------------
-            ColumnLayout {
-                visible: (root.rpc() === "audio.state") && root.data
-                spacing: 4
-
-                Repeater {
-                    model: root.data && root.data.sinks ? root.data.sinks : []
-                    delegate: RowLayout {
-                        spacing: 8
-                        Text {
-                            text: modelData.description
-                            color: LayoutDoc.t("fg", "#e5e7eb")
-                            font.pixelSize: 11
-                            Layout.preferredWidth: 140
-                            elide: Text.ElideRight
-                        }
-                        SliderCompat {
-                            Layout.fillWidth: true
-                            value: modelData.volume_pct
-                            onMoved: function (v) {
-                                root.act("audio.set_volume",
-                                         {"device": modelData.id, "percent": v});
-                            }
-                        }
-                        Text {
-                            text: (modelData.mute ? "󰝟 " : "󰕾 ") + modelData.volume_pct + "%"
-                            color: modelData.mute ? LayoutDoc.t("bad", "#f87171")
-                                                  : LayoutDoc.t("fg", "#e5e7eb")
-                            font.pixelSize: 11
-                            TapHandler {
-                                onTapped: root.act("audio.set_mute",
-                                    {"device": modelData.id,
-                                     "mute": !modelData.mute})
-                            }
+                    SliderCompat {
+                        Layout.fillWidth: true
+                        value: modelData.volume_pct
+                        onMoved: function (v) {
+                            root.act("audio.set_volume",
+                                     {"device": modelData.id, "percent": v});
                         }
                     }
-                }
-            }
-
-            // opsec.vpn -----------------------------------------------------------
-            ColumnLayout {
-                visible: root.rpc() === "opsec.vpn" && root.data
-                spacing: 3
-                Repeater {
-                    model: (root.data && root.data.interfaces) ? root.data.interfaces : []
-                    delegate: Text {
-                        text: modelData.interface + "  ⇅ " +
-                              modelData.rx_mb + " / " + modelData.tx_mb + " MB" +
-                              "  peers:" + modelData.peers.length
-                        color: LayoutDoc.t("fg", "#e5e7eb")
-                        font.family: LayoutDoc.t("monoFamily", "monospace")
+                    Text {
+                        text: (modelData.mute ? "󰝟 " : "󰕾 ") + modelData.volume_pct + "%"
+                        color: modelData.mute ? LayoutDoc.t("bad", "#f87171")
+                                              : LayoutDoc.t("fg", "#e5e7eb")
                         font.pixelSize: 11
-                    }
-                }
-                Text {
-                    visible: root.data && !root.data.available
-                    text: root.data ? (root.data.reason || "probe unavailable") : ""
-                    color: LayoutDoc.t("warn", "#fbbf24")
-                    font.pixelSize: 11
-                    wrapMode: Text.WordWrap
-                    Layout.fillWidth: true
-                }
-            }
-
-            // killswitch.list -------------------------------------------------------
-            GridLayout {
-                visible: root.rpc() === "killswitch.list" && root.data
-                columns: 2
-                rowSpacing: 6
-                columnSpacing: 8
-
-                Repeater {
-                    model: ["wifi", "bluetooth", "webcam", "microphone"]
-                    delegate: Rectangle {
-                        property string target: modelData
-                        property var st: root.data ? root.data[target] : null
-                        implicitWidth: 150
-                        implicitHeight: 30
-                        radius: 6
-                        color: (st && st.enabled)
-                               ? LayoutDoc.t("bg2", "#1f2430")
-                               : LayoutDoc.t("bad", "#f87171")
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: target + (st ? (st.enabled ? "  on" : "  off")
-                                              : "  n/a")
-                            color: (st && st.enabled)
-                                   ? LayoutDoc.t("fg", "#e5e7eb")
-                                   : LayoutDoc.t("bg0", "#0d0f14")
-                            font.pixelSize: 11
-                        }
                         TapHandler {
-                            enabled: st !== null && st.enabled !== null
-                            onTapped: root.act("killswitch.set",
-                                {"target": target, "enable": !(st.enabled)})
+                            onTapped: root.act("audio.set_mute",
+                                {"device": modelData.id,
+                                 "mute": !modelData.mute})
                         }
                     }
                 }
             }
+        }
+    }
 
-            // procs.top ---------------------------------------------------------------
-            ColumnLayout {
-                visible: root.rpc() === "procs.top" && root.data
-                spacing: 2
+    Component {
+        id: vpnComp
 
-                Repeater {
-                    model: root.data ? root.data : []
-                    delegate: RowLayout {
-                        spacing: 8
-                        Text {
-                            text: modelData.name
-                            color: LayoutDoc.t("fg", "#e5e7eb")
-                            font.pixelSize: 11
-                            font.family: LayoutDoc.t("monoFamily", "monospace")
-                            Layout.preferredWidth: 150
-                            elide: Text.ElideRight
+        ColumnLayout {
+            spacing: 3
+            Repeater {
+                model: (root.response && root.response.interfaces) ? root.response.interfaces : []
+                delegate: Text {
+                    required property var modelData
+                    text: modelData.interface + "  ⇅ " +
+                          modelData.rx_mb + " / " + modelData.tx_mb + " MB" +
+                          "  peers:" + modelData.peers.length
+                    color: LayoutDoc.t("fg", "#e5e7eb")
+                    font.family: LayoutDoc.t("monoFamily", "monospace")
+                    font.pixelSize: 11
+                }
+            }
+            Text {
+                visible: !!(root.response && !root.response.available)
+                text: root.response ? (root.response.reason || "probe unavailable") : ""
+                color: LayoutDoc.t("warn", "#fbbf24")
+                font.pixelSize: 11
+                wrapMode: Text.WordWrap
+                Layout.fillWidth: true
+            }
+        }
+    }
+
+    Component {
+        id: killswitchComp
+
+        GridLayout {
+            columns: 2
+            rowSpacing: 6
+            columnSpacing: 8
+
+            Repeater {
+                model: ["wifi", "bluetooth", "webcam", "microphone"]
+                delegate: Rectangle {
+                    required property string modelData
+                    property string target: modelData
+                    property var st: root.response && root.response[target] !== undefined
+                                     ? root.response[target] : null
+                    implicitWidth: 150
+                    implicitHeight: 30
+                    radius: 6
+                    color: (st && st.enabled)
+                           ? LayoutDoc.t("bg2", "#1f2430")
+                           : LayoutDoc.t("bad", "#f87171")
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: target + (st ? (st.enabled ? "  on" : "  off")
+                                          : "  n/a")
+                        color: (st && st.enabled)
+                               ? LayoutDoc.t("fg", "#e5e7eb")
+                               : LayoutDoc.t("bg0", "#0d0f14")
+                        font.pixelSize: 11
+                    }
+                    TapHandler {
+                        enabled: st !== null && st.enabled !== null && st.enabled !== undefined
+                        onTapped: root.act("killswitch.set",
+                            {"target": target, "enable": !(st.enabled)})
+                    }
+                }
+            }
+        }
+    }
+
+    Component {
+        id: procsComp
+
+        ColumnLayout {
+            spacing: 2
+
+            Repeater {
+                model: Array.isArray(root.response) ? root.response : []
+                delegate: RowLayout {
+                    required property var modelData
+                    spacing: 8
+                    Text {
+                        text: modelData.name
+                        color: LayoutDoc.t("fg", "#e5e7eb")
+                        font.pixelSize: 11
+                        font.family: LayoutDoc.t("monoFamily", "monospace")
+                        Layout.preferredWidth: 150
+                        elide: Text.ElideRight
+                    }
+                    Text {
+                        text: Math.round(modelData.cpu_pct) + "%"
+                        color: modelData.cpu_pct > 50
+                               ? LayoutDoc.t("warn", "#fbbf24")
+                               : LayoutDoc.t("dim", "#9ca3af")
+                        font.pixelSize: 11
+                        font.family: LayoutDoc.t("monoFamily", "monospace")
+                        Layout.preferredWidth: 44
+                        horizontalAlignment: Text.AlignRight
+                    }
+                    Text {
+                        text: Math.round(modelData.rss_mb) + "M"
+                        color: LayoutDoc.t("dim", "#9ca3af")
+                        font.pixelSize: 11
+                        font.family: LayoutDoc.t("monoFamily", "monospace")
+                        Layout.preferredWidth: 56
+                        horizontalAlignment: Text.AlignRight
+                    }
+                    Text {
+                        text: "kill"
+                        color: LayoutDoc.t("bad", "#f87171")
+                        font.pixelSize: 11
+                        TapHandler {
+                            onTapped: root.act("procs.kill",
+                                {"pid": modelData.pid})
                         }
-                        Text {
-                            text: Math.round(modelData.cpu_pct) + "%"
-                            color: modelData.cpu_pct > 50
-                                   ? LayoutDoc.t("warn", "#fbbf24")
-                                   : LayoutDoc.t("dim", "#9ca3af")
-                            font.pixelSize: 11
-                            font.family: LayoutDoc.t("monoFamily", "monospace")
-                            Layout.preferredWidth: 44
-                            horizontalAlignment: Text.AlignRight
-                        }
-                        Text {
-                            text: Math.round(modelData.rss_mb) + "M"
-                            color: LayoutDoc.t("dim", "#9ca3af")
-                            font.pixelSize: 11
-                            font.family: LayoutDoc.t("monoFamily", "monospace")
-                            Layout.preferredWidth: 56
-                            horizontalAlignment: Text.AlignRight
-                        }
-                        Text {
-                            text: "kill"
-                            color: LayoutDoc.t("bad", "#f87171")
-                            font.pixelSize: 11
-                            TapHandler {
-                                onTapped: root.act("procs.kill",
-                                    {"pid": modelData.pid})
-                            }
-                        }
-                        Text {
-                            text: "-10"
-                            color: LayoutDoc.t("dim", "#9ca3af")
-                            font.pixelSize: 11
-                            TapHandler {
-                                onTapped: root.act("procs.renice",
-                                    {"pid": modelData.pid,
-                                     "nice": Math.min(19, modelData.nice + 10)})
-                            }
+                    }
+                    Text {
+                        text: "-10"
+                        color: LayoutDoc.t("dim", "#9ca3af")
+                        font.pixelSize: 11
+                        TapHandler {
+                            onTapped: root.act("procs.renice",
+                                {"pid": modelData.pid,
+                                 "nice": Math.min(19, modelData.nice + 10)})
                         }
                     }
                 }

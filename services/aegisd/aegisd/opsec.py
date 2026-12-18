@@ -15,6 +15,9 @@ import re
 
 from .rpc import COMMAND_FAILED, RpcError
 
+# The Nix store's sudo is deliberately not setuid; the NixOS wrapper is.
+SUDO = "/run/wrappers/bin/sudo"
+
 _PRIV_HINT = (
     "grant passwordless probes: security.sudo.extraRules for "
     "'nft -j list ruleset' and 'wg show all dump'"
@@ -205,7 +208,7 @@ class OpsecProbe:
         )
 
     async def firewall(self) -> dict:
-        rc, out, err = await _run("sudo", "-n", "nft", "-j", "list", "ruleset")
+        rc, out, err = await _run(SUDO, "-n", "nft", "-j", "list", "ruleset")
         if rc != 0:
             return {"available": False, "reason": err.strip() or _PRIV_HINT}
         summary = parse_nft_ruleset(out)
@@ -213,7 +216,7 @@ class OpsecProbe:
         return summary
 
     async def vpn(self) -> dict:
-        rc, out, err = await _run("sudo", "-n", "wg", "show", "all", "dump")
+        rc, out, err = await _run(SUDO, "-n", "wg", "show", "all", "dump")
         if rc != 0:
             return {"available": False, "reason": err.strip() or _PRIV_HINT,
                     "interfaces": []}

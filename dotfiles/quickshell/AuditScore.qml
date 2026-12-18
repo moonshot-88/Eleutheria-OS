@@ -2,6 +2,7 @@
 // (kind: exec-json). Click re-runs the audit.
 // spec: { exec, poll_ms, icon }
 import QtQuick
+import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
 
@@ -72,7 +73,7 @@ Rectangle {
     TapHandler { onTapped: root.refresh() }
 
     ToolTip.text: "AegisOS privacy score — click to re-audit"
-    ToolTip.visible: hover.containsMouse
+    ToolTip.visible: hover.hovered
     ToolTip.delay: 400
     HoverHandler { id: hover }
 }

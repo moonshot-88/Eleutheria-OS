@@ -52,13 +52,13 @@ Item {
             }
             Rectangle {
                 implicitWidth: 94; implicitHeight: 36; radius: 11
-                color: refreshHover.containsMouse ? "#45818cf8" : "#25818cf8"
+                color: refreshHover.hovered ? "#45818cf8" : "#25818cf8"
                 Text { anchors.centerIn: parent; text: busy ? "Working…" : "Refresh"; color: "#fff"; font.pixelSize: 12 }
                 HoverHandler { id: refreshHover }
                 MouseArea { anchors.fill: parent; onClicked: if (!busy) root.refresh() }
             }
         }
-        Text { Layout.fillWidth: true; text: root.status; color: "#a5b4fc"; font.pixelSize: 12; wrap: Text.Wrap }
+        Text { Layout.fillWidth: true; text: root.status; color: "#a5b4fc"; font.pixelSize: 12; wrapMode: Text.Wrap }
 
         ListView {
             id: wallpaperList
@@ -72,7 +72,7 @@ Item {
                 width: wallpaperList.width
                 implicitHeight: 86
                 radius: 14
-                color: wallpaperHover.containsMouse ? "#38818cf8" : "#35131b28"
+                color: wallpaperHover.hovered ? "#38818cf8" : "#35131b28"
                 border.width: 1; border.color: "#20a5b4fc"
                 Image {
                     id: preview
@@ -106,7 +106,7 @@ Item {
                 visible: root.items.length === 0 && !root.busy
                 width: parent.width - 80
                 horizontalAlignment: Text.AlignHCenter
-                wrap: Text.Wrap
+                wrapMode: Text.Wrap
                 text: "Drop wallpaper files into ~/Pictures/Wallpapers, then press Refresh."
                 color: "#8e99ae"; font.pixelSize: 15
             }

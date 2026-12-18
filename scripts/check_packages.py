@@ -37,7 +37,7 @@ USED = [
     "satty", "swappy", "brightnessctl", "playerctl", "pamixer",
     "jq", "libnotify", "imagemagick",
     # bar / dock / launcher
-    "waybar", "nwg-dock-hyprland", "rofi", "pavucontrol",
+    "waybar", "nwg-dock-hyprland", "rofi", "pavucontrol", "pulseaudio",
     "networkmanagerapplet", "wlogout",
     # apps
     "kitty", "btop", "mission-center", "vscodium", "nemo",

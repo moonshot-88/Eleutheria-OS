@@ -27,6 +27,15 @@ in
       xdg.configFile."aegis/shell-layout.json".text =
         builtins.toJSON finalLayout;
 
+      # FileView warns when its optional Matugen palette does not exist.
+      # Seed an empty writable palette once; wallpaper updates replace it.
+      home.activation.aegisShellTheme = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        $DRY_RUN_CMD mkdir -p "$HOME/.local/share/aegis"
+        if [ ! -f "$HOME/.local/share/aegis/theme.json" ]; then
+          $DRY_RUN_CMD printf '%s\n' '{"colors": {}}' > "$HOME/.local/share/aegis/theme.json"
+        fi
+      '';
+
       # Quickshell configuration root (~/.config/quickshell/aegis/shell.qml).
       xdg.configFile."quickshell/aegis" = lib.mkIf isQuickshell {
         source = ../../dotfiles/quickshell;

@@ -81,7 +81,7 @@ Item {
                 anchors.centerIn: parent
                 visible: root.generations.length === 0 && !root.busy
                 width: parent.width - 30
-                wrap: Text.Wrap
+                wrapMode: Text.Wrap
                 horizontalAlignment: Text.AlignHCenter
                 text: "No installed NixOS generations found. This is normal in a temporary live session."
                 color: "#8f9bb0"
@@ -95,7 +95,7 @@ Item {
             Text {
                 Layout.fillWidth: true
                 text: "EleutheriaOS keeps previous system states. Choose an exact generation; the command runs through pkexec and only sets the boot default."
-                color: "#aeb7c8"; font.pixelSize: 13; wrap: Text.Wrap
+                color: "#aeb7c8"; font.pixelSize: 13; wrapMode: Text.Wrap
             }
             Rectangle {
                 Layout.fillWidth: true
@@ -106,7 +106,7 @@ Item {
                     text: selectedGeneration > 0
                           ? "Selected: " + selectedGeneration + "\n\nType " + selectedGeneration + " below to confirm. Nothing changes without administrator authorization."
                           : "Select a generation on the left first. Your running session is not replaced immediately."
-                    color: "#fde68a"; font.pixelSize: 13; wrap: Text.Wrap
+                    color: "#fde68a"; font.pixelSize: 13; wrapMode: Text.Wrap
                 }
             }
             Text { text: "Type the generation number"; color: "#9ca3af"; font.pixelSize: 11 }
@@ -127,12 +127,12 @@ Item {
             Rectangle {
                 Layout.fillWidth: true; implicitHeight: 44; radius: 12
                 property bool armed: selectedGeneration > 0 && confirmation.text === String(selectedGeneration) && !busy
-                color: armed ? (rollbackHover.containsMouse ? "#a5b4fc" : "#818cf8") : "#303541"
+                color: armed ? (rollbackHover.hovered ? "#a5b4fc" : "#818cf8") : "#303541"
                 Text { anchors.centerIn: parent; text: busy ? "Working…" : "Set selected generation for next boot"; color: armed ? "#0d0f14" : "#737f95"; font.pixelSize: 13; font.weight: Font.DemiBold }
                 HoverHandler { id: rollbackHover }
                 MouseArea { anchors.fill: parent; onClicked: root.rollback() }
             }
-            Text { Layout.fillWidth: true; text: root.status; color: "#a5b4fc"; font.pixelSize: 12; wrap: Text.Wrap }
+            Text { Layout.fillWidth: true; text: root.status; color: "#a5b4fc"; font.pixelSize: 12; wrapMode: Text.Wrap }
             Item { Layout.fillHeight: true }
         }
     }

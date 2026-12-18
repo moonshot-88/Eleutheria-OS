@@ -138,7 +138,7 @@ Item {
                         delegate: Rectangle {
                             required property var modelData
                             implicitWidth: 52; implicitHeight: 42; radius: 13
-                            color: mediaHover.containsMouse ? "#60818cf8" : "#28818cf8"
+                            color: mediaHover.hovered ? "#60818cf8" : "#28818cf8"
                             Text { anchors.centerIn: parent; text: modelData.label; color: "#fff"; font.pixelSize: 19 }
                             HoverHandler { id: mediaHover }
                             MouseArea { anchors.fill: parent; onClicked: root.control(modelData.action) }
@@ -170,7 +170,7 @@ Item {
                         color: index === root.activeLyricLine ? "#ffffff" : "#7f8ba3"
                         font.pixelSize: index === root.activeLyricLine ? 19 : 15
                         font.weight: index === root.activeLyricLine ? Font.DemiBold : Font.Normal
-                        wrap: Text.Wrap
+                        wrapMode: Text.Wrap
                     }
                 }
                 Flickable {
@@ -187,7 +187,7 @@ Item {
                         color: "#d4d9e5"
                         font.pixelSize: 16
                         lineHeight: 1.55
-                        wrap: Text.Wrap
+                        wrapMode: Text.Wrap
                     }
                 }
             }

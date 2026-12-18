@@ -38,6 +38,8 @@ PanelWindow {
         width: Math.min(820, parent.width - 64)
         height: Math.min(620, parent.height - 64)
         radius: 24
+        focus: root.visible
+        Keys.onEscapePressed: root.hide()
         color: "#e6111520"
         border.width: 1
         border.color: "#55a5b4fc"
@@ -77,7 +79,7 @@ PanelWindow {
                         implicitWidth: tabText.implicitWidth + 22
                         implicitHeight: 32
                         radius: 10
-                        color: root.view === modelData.id ? "#40818cf8" : (tabHover.containsMouse ? "#25ffffff" : "transparent")
+                        color: root.view === modelData.id ? "#40818cf8" : (tabHover.hovered ? "#25ffffff" : "transparent")
                         Text {
                             id: tabText
                             anchors.centerIn: parent
@@ -91,7 +93,7 @@ PanelWindow {
                 }
                 Rectangle {
                     implicitWidth: 32; implicitHeight: 32; radius: 10
-                    color: closeHover.containsMouse ? "#40f87171" : "transparent"
+                    color: closeHover.hovered ? "#40f87171" : "transparent"
                     Text { anchors.centerIn: parent; text: "×"; color: "#e5e7eb"; font.pixelSize: 22 }
                     HoverHandler { id: closeHover }
                     MouseArea { anchors.fill: parent; onClicked: root.hide() }
@@ -122,6 +124,4 @@ PanelWindow {
     Component { id: mediaComponent; MediaPanel {} }
     Component { id: wallpaperComponent; WallpaperPanel {} }
     Component { id: rollbackComponent; RollbackPanel {} }
-
-    Keys.onEscapePressed: root.hide()
 }

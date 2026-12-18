@@ -16,6 +16,9 @@ import os
 
 from .rpc import COMMAND_FAILED, RpcError
 
+# The Nix store's sudo is deliberately not setuid; the NixOS wrapper is.
+SUDO = "/run/wrappers/bin/sudo"
+
 VALID_TARGETS = ("wifi", "bluetooth", "webcam", "microphone")
 
 
@@ -151,7 +154,7 @@ class KillSwitch:
         if target in ("wifi", "bluetooth"):
             action = "unblock" if enable else "block"
             rfkill_type = "wlan" if target == "wifi" else "bluetooth"
-            await _run("sudo", "-n", "rfkill", action, rfkill_type)
+            await _run(SUDO, "-n", "rfkill", action, rfkill_type)
             return {"target": target, "enabled": enable}
         if target == "webcam":
             return await self._set_webcam(enable)
@@ -167,12 +170,12 @@ class KillSwitch:
     async def _set_webcam(self, enable: bool) -> dict:
         if enable:
             # Re-bind: modprobe path is the robust reverse of an unbind.
-            await _run("sudo", "-n", self.helper, "bind")
+            await _run(SUDO, "-n", self.helper, "bind")
             cams = find_uvc_devices(self.sys_root)
             return {"target": "webcam", "enabled": True, "devices": cams}
         cams = find_uvc_devices(self.sys_root)
         if not cams:
             return {"target": "webcam", "enabled": False, "devices": [],
                     "note": "no uvcvideo devices bound"}
-        await _run("sudo", "-n", self.helper, "unbind", *cams)
+        await _run(SUDO, "-n", self.helper, "unbind", *cams)
         return {"target": "webcam", "enabled": False, "devices": cams}

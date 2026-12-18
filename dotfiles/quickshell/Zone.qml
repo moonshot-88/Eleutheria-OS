@@ -11,7 +11,8 @@ import Quickshell
 PanelWindow {
     id: zone
 
-    required property string zoneName
+    required property string modelData
+    property string zoneName: modelData
     property var cfg: (LayoutDoc.doc.zones || {})[zoneName] || ({})
 
     // Runtime visibility: starts from the layout, toggled via IPC.
@@ -80,6 +81,7 @@ PanelWindow {
                 model: zone.cfg.widgets || []
 
                 delegate: WidgetLoader {
+                    required property var modelData
                     widgetId: modelData
                     zoneEdge: zone.edge
                     zoneHeight: zone.cfg.height || 28

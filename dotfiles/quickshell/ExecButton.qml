@@ -10,7 +10,7 @@ Rectangle {
     implicitWidth: labelItem.implicitWidth + 16
     implicitHeight: 22
     radius: 6
-    color: hover.containsMouse ? LayoutDoc.t("bg2", "#1f2430")
+    color: hover.hovered ? LayoutDoc.t("bg2", "#1f2430")
                                : "transparent"
 
     Text {

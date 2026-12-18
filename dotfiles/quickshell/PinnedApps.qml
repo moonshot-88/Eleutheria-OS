@@ -3,6 +3,7 @@
 // via hyprctl dispatch exec.
 // spec: { pinsFile: "~/.cache/nwg-dock-pinned" }
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
@@ -51,7 +52,7 @@ RowLayout {
             implicitWidth: 40
             implicitHeight: 40
             radius: 8
-            color: hover.containsMouse ? LayoutDoc.t("bg2", "#1f2430")
+            color: hover.hovered ? LayoutDoc.t("bg2", "#1f2430")
                                        : "transparent"
 
             Text {
@@ -73,7 +74,7 @@ RowLayout {
             }
 
             ToolTip.text: appId
-            ToolTip.visible: hover.containsMouse
+            ToolTip.visible: hover.hovered
             ToolTip.delay: 400
         }
     }
