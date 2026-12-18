@@ -379,6 +379,10 @@ def main() -> int:
     errors.extend(check_hyprland_repository(ROOT))
     checked["hyprland"] = 1
 
+    from check_quickshell_config import check_repository as check_quickshell_repository
+    errors.extend(check_quickshell_repository(ROOT))
+    checked["quickshell"] = 1
+
     total = sum(checked.values())
     print(f"EleutheriaOS validation — {total} files checked {checked}")
     if errors:

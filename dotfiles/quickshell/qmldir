@@ -2,3 +2,19 @@ singleton LayoutDoc 1.0 LayoutDoc.qml
 singleton Aegisd 1.0 Aegisd.qml
 singleton ZoneRegistry 1.0 ZoneRegistry.qml
 singleton ExperienceBackend 1.0 ExperienceBackend.qml
+AuditScore AuditScore.qml
+Clock Clock.qml
+ExecButton ExecButton.qml
+Experience Experience.qml
+HyprSource HyprSource.qml
+MediaPanel MediaPanel.qml
+PinnedApps PinnedApps.qml
+RollbackPanel RollbackPanel.qml
+RpcWidget RpcWidget.qml
+SliderCompat SliderCompat.qml
+Spacer Spacer.qml
+SpotlightPanel SpotlightPanel.qml
+Tray Tray.qml
+WallpaperPanel WallpaperPanel.qml
+WidgetLoader WidgetLoader.qml
+Zone Zone.qml
