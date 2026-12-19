@@ -28,6 +28,8 @@ let
     };
   };
 
+  preflightConfigFile = pkgs.writeText "eleutheria-preflight.json" preflightConfigJson;
+
   preflight = pkgs.writeScriptBin "eleutheria-preflight" ''
     #!${pkgs.python313Packages.python.interpreter}
     import importlib.util, json, sys
@@ -37,7 +39,8 @@ let
     )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    sys.exit(module.run(json.loads(sys.argv[1])))
+    with open(sys.argv[1], "r", encoding="utf-8") as handle:
+        sys.exit(module.run(json.load(handle)))
   '';
 in
 {
@@ -146,7 +149,7 @@ in
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStart = "${preflight}/bin/eleutheria-preflight ${lib.escapeShellArg preflightConfigJson}";
+        ExecStart = "${preflight}/bin/eleutheria-preflight ${preflightConfigFile}";
         # Plymouth may not answer on non-graphical boots; never hard-fail.
         SuccessExitStatus = "0 1";
       };
