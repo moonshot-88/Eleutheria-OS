@@ -35,7 +35,7 @@ let
     import importlib.util, json, sys
     spec = importlib.util.spec_from_file_location(
         "eleutheria_preflight",
-        ${lib.escapeShellArg (toString ./eleutheria-preflight.py)},
+        "${./eleutheria-preflight.py}",
     )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -150,8 +150,9 @@ in
         Type = "oneshot";
         RemainAfterExit = true;
         ExecStart = "${preflight}/bin/eleutheria-preflight ${preflightConfigFile}";
-        # Plymouth may not answer on non-graphical boots; never hard-fail.
-        SuccessExitStatus = "0 1";
+        # Only a clean pass is success; failures surface through the unit so
+        # strict mode can trigger onFailure=emergency.target.
+        SuccessExitStatus = "0";
       };
       unitConfig = lib.mkIf preflightCfg.strictMode {
         onFailure = [ "emergency.target" ];
