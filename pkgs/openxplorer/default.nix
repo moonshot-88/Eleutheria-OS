@@ -92,9 +92,9 @@ rustPlatform.buildRustPackage {
     python3 tools/package_data.py \
       --app-id io.winspace.Development \
       --layout fhs \
-      --program "$releaseDir/openxplorer-native" \
-      --mount-helper "$releaseDir/openxplorer-mount-share" \
-      --admin-delete "$releaseDir/openxplorer-admin-delete" \
+      --program "${releaseDir}/openxplorer-native" \
+      --mount-helper "${releaseDir}/openxplorer-mount-share" \
+      --admin-delete "${releaseDir}/openxplorer-admin-delete" \
       --destdir "$out"
 
     mv "$out/usr/"* "$out/"

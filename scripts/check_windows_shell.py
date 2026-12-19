@@ -97,9 +97,9 @@ def check_repository(root: pathlib.Path = ROOT) -> list[str]:
         errors.append("openxplorer/Cargo.lock: upstream native lockfile is required")
     for required in (
         'releaseDir = "target/${stdenv.hostPlatform.config}/release";',
-        '--program "$releaseDir/openxplorer-native"',
-        '--mount-helper "$releaseDir/openxplorer-mount-share"',
-        '--admin-delete "$releaseDir/openxplorer-admin-delete"',
+        '--program "${releaseDir}/openxplorer-native"',
+        '--mount-helper "${releaseDir}/openxplorer-mount-share"',
+        '--admin-delete "${releaseDir}/openxplorer-admin-delete"',
     ):
         if required not in package:
             errors.append(f"openxplorer/default.nix: Cargo target release path missing {required}")
