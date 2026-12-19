@@ -50,7 +50,7 @@ PanelWindow {
             anchors.leftMargin: 10
             anchors.bottomMargin: 54
             width: Math.min(500, parent.width - 20)
-            height: Math.min(640, parent.height - 64)
+            height: Math.min(700, parent.height - 108)
             MouseArea { anchors.fill: parent }
             StartMenu {
                 anchors.fill: parent

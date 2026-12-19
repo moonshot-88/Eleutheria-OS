@@ -49,6 +49,8 @@ Rectangle {
             launchDesktop("thunar.desktop");
         else if (action === "terminal")
             launchDesktop("kitty.desktop");
+        else if (action === "firefox")
+            launchDesktop("firefox.desktop");
         else if (action === "apps") {
             appsVisible = !appsVisible;
             if (appsVisible)
@@ -122,6 +124,7 @@ Rectangle {
             model: [
                 { "label": "Files", "detail": "Browse with Thunar", "action": "files" },
                 { "label": "Terminal", "detail": "Open Kitty", "action": "terminal" },
+                { "label": "Firefox", "detail": "Browse with Firefox", "action": "firefox" },
                 { "label": "All Apps", "detail": "Installed desktop applications", "action": "apps" },
                 { "label": "Settings", "detail": "Includes Antivirus status", "action": "settings" },
                 { "label": "Lock", "detail": "Lock this session", "action": "lock" },

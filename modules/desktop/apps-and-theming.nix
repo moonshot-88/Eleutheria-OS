@@ -91,6 +91,10 @@ lib.mkIf config.aegis.desktop.enable {
       };
     };
 
+    # Firefox is part of the base desktop closure. Its policies and default
+    # profile (including both custom stylesheets) remain in experience.nix.
+    programs.firefox.enable = true;
+
     # ---- btop: the Ctrl+Shift+Esc task manager -----------------------------------
     programs.btop = {
       enable = true;

@@ -63,6 +63,41 @@ def check_repository(root: pathlib.Path = ROOT) -> list[str]:
         errors.append("PinnedApps.qml: desktop IDs must not be executed through hyprctl")
     if "AppLauncher.launchDesktop(desktopId)" not in pins:
         errors.append("PinnedApps.qml: desktop pins must use desktop launching")
+    for required in (
+        "DesktopEntries.byId", "DesktopEntries.heuristicLookup",
+        "Quickshell.iconPath", "Image {", "modelData.icon",
+    ):
+        if required not in pins:
+            errors.append(f"PinnedApps.qml: missing real-icon support {required}")
+    if "charAt(0)" in pins:
+        errors.append("PinnedApps.qml: single-letter placeholders are forbidden")
+
+    apps_module = _read(root, pathlib.Path("modules/desktop/apps-and-theming.nix"), errors)
+    for required in ("programs.firefox.enable = true;", "papirus-icon-theme", 'name = "Papirus-Dark";'):
+        if required not in apps_module:
+            errors.append(f"apps-and-theming.nix: missing {required}")
+    experience = _read(root, pathlib.Path("modules/desktop/experience.nix"), errors)
+    for required in ("userChrome.css", "userContent.css", "toolkit.legacyUserProfileCustomizations.stylesheets"):
+        if required not in experience:
+            errors.append(f"experience.nix: Firefox profile is missing {required}")
+
+    for required in ('action === "firefox"', '"action": "firefox"', '"firefox.desktop"'):
+        if required not in start:
+            errors.append(f"StartMenu.qml: missing Firefox action {required}")
+    pin_file = _read(root, pathlib.Path("dotfiles/nwg-dock-hyprland/pinned"), errors)
+    pin_lines = [line.strip() for line in pin_file.splitlines() if line.strip()]
+    if pin_lines[:3] != ["thunar.desktop", "kitty.desktop", "firefox.desktop"]:
+        errors.append("pinned: Firefox must be the third pin, immediately after Kitty")
+
+    desktop_module = _read(root, pathlib.Path("modules/desktop/hyprland.nix"), errors)
+    if "gradient:'#101d38'-'#070d1b'" not in desktop_module:
+        errors.append("hyprland.nix: generated wallpaper must use the dark-blue palette")
+    hyprland_session = _read(root, pathlib.Path("dotfiles/hypr/hyprland.conf"), errors)
+    if "exec-once = hyprpaper" not in hyprland_session:
+        errors.append("hyprland.conf: hyprpaper must launch on boot")
+    shell_module = _read(root, pathlib.Path("modules/desktop/shell-layout.nix"), errors)
+    if "QS_ICON_THEME=" not in shell_module:
+        errors.append("shell-layout.nix: Quickshell must receive the configured icon theme")
 
     button = _read(root, QML_DIR / "WindowsButton.qml", errors)
     if '"qs", "-c", "aegis", "ipc", "call", "--", "windows", "toggle", spec.action' not in button:
@@ -71,6 +106,8 @@ def check_repository(root: pathlib.Path = ROOT) -> list[str]:
     for required in ("StartMenu", "TaskView", "SettingsPanel", "WipPanel", "IN PROGRESS"):
         if required not in overlay and required != "IN PROGRESS":
             errors.append(f"WindowsShell.qml: missing {required}")
+    if "Math.min(700" not in overlay:
+        errors.append("WindowsShell.qml: Start panel must fit the Firefox row and power confirmations")
     shell = _read(root, QML_DIR / "shell.qml", errors)
     if 'target: "windows"' not in shell or "WindowsShell" not in shell:
         errors.append("shell.qml: windows IPC target and overlay are required")
@@ -117,6 +154,11 @@ def check_repository(root: pathlib.Path = ROOT) -> list[str]:
             spec = layout["widgets"].get(widget_id, {})
             if spec.get("kind") != "windows" or spec.get("action") != action:
                 errors.append(f"{widget_id}: fixed windows action {action} is required")
+        pinned_spec = layout["widgets"].get("pinnedApps", {})
+        if pinned_spec.get("iconTheme") != "Papirus-Dark":
+            errors.append("pinnedApps: Papirus-Dark icon theme is required")
+        if not 16 <= int(pinned_spec.get("iconSize", 0)) <= 48:
+            errors.append("pinnedApps: iconSize must be between 16 and 48 pixels")
     except FileNotFoundError:
         errors.append("dotfiles/aegis/shell-layout.json: required file is missing")
     except (json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:

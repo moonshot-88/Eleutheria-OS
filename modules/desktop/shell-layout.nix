@@ -16,6 +16,7 @@ let
   user = config.aegis.user.name;
   finalLayout = lib.recursiveUpdate cfg.layout cfg.layoutOverride;
   isQuickshell = cfg.backend == "quickshell";
+  iconTheme = finalLayout.widgets.pinnedApps.iconTheme or "Papirus-Dark";
 in
 {
   config = lib.mkIf (config.aegis.desktop.enable && cfg.enable) {
@@ -54,6 +55,7 @@ in
           };
           Service = {
             ExecStart = "${pkgs.quickshell}/bin/qs -c aegis";
+            Environment = "QS_ICON_THEME=${iconTheme}";
             Restart = "on-failure";
             RestartSec = 2;
           };

@@ -152,7 +152,7 @@ lib.mkIf config.aegis.desktop.enable {
     # Screenshots land here; grim/satty scripts assume it exists.
     home.file."Pictures/Screenshots/.keep".text = "";
 
-    # Wallpaper: generated dark-slate gradient at build time — zero assets.
+    # Wallpaper: generated dark-navy gradient with restrained blue glows.
     # NOTE: $out has no extension, so the encoder is named explicitly
     # (PNG32:) — without it IM falls back to the read-only GRADIENT
     # pseudo-format for writing and the build fails.
@@ -160,11 +160,11 @@ lib.mkIf config.aegis.desktop.enable {
       pkgs.runCommand "aegis-wallpaper" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
         magick -size 3840x2160 \
           -define gradient:direction=south \
-          gradient:'#161922'-'#0d0f14' \
-          \( -size 3840x2160 xc:black -fill '#818cf8' \
+          gradient:'#101d38'-'#070d1b' \
+          \( -size 3840x2160 xc:black -fill '#3b82f6' \
              -draw "circle 3200,300 3450,300" -blur 0x240 -evaluate multiply 0.35 \) \
           -compose screen -composite \
-          \( -size 3840x2160 xc:black -fill '#a5b4fc' \
+          \( -size 3840x2160 xc:black -fill '#60a5fa' \
              -draw "circle 500,1900 950,1900" -blur 0x280 -evaluate multiply 0.25 \) \
           -compose screen -composite \
           PNG32:$out

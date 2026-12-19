@@ -1,5 +1,5 @@
 // Pinned and running applications. Desktop pins use gtk-launch; running
-// buttons focus real Hyprland clients. Duplicate clients show a count.
+// buttons focus real Hyprland clients. Names and icons come from desktop entries.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -34,16 +34,38 @@ RowLayout {
         return matches;
     }
 
+    function desktopEntry(desktopId, appClass) {
+        if (desktopId) {
+            var exact = DesktopEntries.byId(desktopId);
+            if (exact)
+                return exact;
+        }
+        var query = appClass || String(desktopId || "").replace(/\.desktop$/, "");
+        return query ? DesktopEntries.heuristicLookup(query) : null;
+    }
+
+    function presentation(desktopId, appClass, fallbackLabel) {
+        var entry = desktopEntry(desktopId, appClass);
+        var iconName = entry && entry.icon ? entry.icon : "application-x-executable";
+        return {
+            "label": entry && entry.name ? entry.name : fallbackLabel,
+            "icon": Quickshell.iconPath(iconName, "application-x-executable")
+        };
+    }
+
     function rebuild() {
         var merged = [];
         var pinnedKeys = ({});
         for (var i = 0; i < apps.length; i++) {
             var desktopId = apps[i];
             var key = appKey(desktopId);
+            var fallback = desktopId.replace(/\.desktop$/, "").split(".").pop();
+            var pin = presentation(desktopId, "", fallback);
             pinnedKeys[key] = true;
             merged.push({
                 "desktopId": desktopId,
-                "label": desktopId.replace(/\.desktop$/, "").split(".").pop(),
+                "label": pin.label,
+                "icon": pin.icon,
                 "clients": matchingClients(desktopId)
             });
         }
@@ -61,9 +83,12 @@ RowLayout {
         var groupKeys = Object.keys(runningGroups).sort();
         for (var k = 0; k < groupKeys.length; k++) {
             var group = runningGroups[groupKeys[k]];
+            var fallbackLabel = group[0].appClass || group[0].title;
+            var running = presentation("", group[0].appClass, fallbackLabel);
             merged.push({
                 "desktopId": "",
-                "label": group[0].appClass || group[0].title,
+                "label": running.label,
+                "icon": running.icon,
                 "clients": group
             });
         }
@@ -86,6 +111,11 @@ RowLayout {
     Connections {
         target: HyprClients
         function onClientsChanged() { pins.rebuild(); }
+    }
+
+    Connections {
+        target: DesktopEntries
+        function onApplicationsChanged() { pins.rebuild(); }
     }
 
     FileView {
@@ -117,12 +147,17 @@ RowLayout {
             radius: 3
             color: hover.hovered ? LayoutDoc.t("bg2", "#1f2430") : "transparent"
 
-            Text {
+            Image {
                 anchors.centerIn: parent
-                text: modelData.label.length > 0 ? modelData.label.charAt(0).toUpperCase() : "?"
-                color: LayoutDoc.t("accentSoft", "#a5b4fc")
-                font.pixelSize: 17
-                font.bold: true
+                width: Number(pins.spec.iconSize || 24)
+                height: width
+                source: modelData.icon
+                sourceSize.width: width
+                sourceSize.height: height
+                fillMode: Image.PreserveAspectFit
+                asynchronous: true
+                smooth: true
+                mipmap: true
             }
             Text {
                 visible: modelData.clients.length > 1
