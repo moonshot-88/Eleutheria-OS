@@ -2,6 +2,7 @@
 # Keep the stable application ID aligned with upstream's release packages.
 {
   lib,
+  stdenv,
   rustPlatform,
   fetchurl,
   pkg-config,
@@ -21,6 +22,7 @@
 let
   version = "2.1.5";
   revision = "6abbba26cc7fc602f2274e49b0f4466053d9b72c";
+  releaseDir = "target/${stdenv.hostPlatform.config}/release";
 in
 rustPlatform.buildRustPackage {
   pname = "openxplorer";
@@ -90,9 +92,9 @@ rustPlatform.buildRustPackage {
     python3 tools/package_data.py \
       --app-id io.winspace.Development \
       --layout fhs \
-      --program target/release/openxplorer-native \
-      --mount-helper target/release/openxplorer-mount-share \
-      --admin-delete target/release/openxplorer-admin-delete \
+      --program "$releaseDir/openxplorer-native" \
+      --mount-helper "$releaseDir/openxplorer-mount-share" \
+      --admin-delete "$releaseDir/openxplorer-admin-delete" \
       --destdir "$out"
 
     mv "$out/usr/"* "$out/"
