@@ -55,6 +55,7 @@ jobs:
       - name: Run daemon, audit and experience unit tests
         run: |
           set -euo pipefail
+          python3 -m pip install --quiet pillow
           python3 -m unittest discover -s services/aegisd/tests
           python3 -m unittest discover -s tools/aegis-audit/tests
           python3 -m unittest discover -s tools/aegis-experience/tests
