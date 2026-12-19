@@ -138,6 +138,22 @@ def check_units(systemctl: str) -> str | None:
     return None
 
 
+def _forced_failure_from_cmdline() -> str | None:
+    """Support `eleutheria.preflight.force_fail=<check>` on the kernel cmdline.
+
+    Used by the QEMU verification harness to exercise the failure overlay
+    deterministically without rebuilding the ISO.
+    """
+    try:
+        cmdline = pathlib.Path("/proc/cmdline").read_text(encoding="utf-8")
+    except OSError:
+        return None
+    for token in cmdline.split():
+        if token.startswith("eleutheria.preflight.force_fail="):
+            return token.split("=", 1)[1]
+    return None
+
+
 def run(config: dict) -> int:
     """Run the enabled checks and drive the Plymouth status sequence."""
     checks = config.get("checks", {})
@@ -145,13 +161,20 @@ def run(config: dict) -> int:
     flash_hold = float(config.get("flashHold", 0))
     fail_hold = float(config.get("failHold", 0))
 
-    send_status(config["plymouth"], STATUS_START)
-
-    # Every check named in the config runs; a falsy per-check value tells the
-    # check to skip itself, so disabled checks cost nothing and hosts opt in
-    # by passing a truthy value (path, device list, ...).
     checks = config.get("checks", {})
     failures: list[str] = []
+    forced = _forced_failure_from_cmdline()
+    if forced and forced not in checks:
+        failures.append(f"forced check {forced!r} is not a configured check")
+
+    def note(status: str) -> None:
+        # stdout is captured by journald: this is the journal evidence.
+        print(f"eleutheria-preflight: status={status}", flush=True)
+        send_status(config["plymouth"], status)
+
+    note(STATUS_START)
+    if forced and forced in checks:
+        failures.append(f"forced failure of check {forced!r} (test injection)")
     if "gpu" in checks:
         failure = check_gpu(
             pathlib.Path(checks["gpu"]) if checks["gpu"] else False
@@ -174,9 +197,9 @@ def run(config: dict) -> int:
             failures.append(failure)
 
     if not failures:
-        send_status(config["plymouth"], STATUS_CLEAR)
+        note(STATUS_CLEAR)
         time.sleep(flash_hold)
-        send_status(config["plymouth"], STATUS_HANDOFF)
+        note(STATUS_HANDOFF)
         return 0
 
     reason = failures[0]
@@ -186,11 +209,11 @@ def run(config: dict) -> int:
         + (" (strict mode)" if strict else " (continuing)"),
         file=sys.stderr,
     )
-    send_status(config["plymouth"], STATUS_FAIL_PREFIX + reason)
+    note(STATUS_FAIL_PREFIX + reason)
     time.sleep(fail_hold)
     if strict:
         return 1
-    send_status(config["plymouth"], STATUS_HANDOFF)
+    note(STATUS_HANDOFF)
     return 0
 
 
