@@ -58,6 +58,7 @@ jobs:
           python3 -m unittest discover -s services/aegisd/tests
           python3 -m unittest discover -s tools/aegis-audit/tests
           python3 -m unittest discover -s tools/aegis-experience/tests
+          python3 scripts/test_boot_splash.py
 
       # Desktop closures exhaust the default runner disk. These toolchains are
       # unrelated to the Nix build and are safe to remove from the disposable VM.

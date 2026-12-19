@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=EleutheriaOS
+Description=Event-driven EleutheriaOS boot splash with preflight gate
+ModuleName=script
+
+[script]
+ImageDir=@out@/share/plymouth/themes/eleutheria
+ScriptFile=@out@/share/plymouth/themes/eleutheria/eleutheria.script

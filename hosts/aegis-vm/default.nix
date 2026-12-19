@@ -35,6 +35,10 @@
     };
   };
 
+  # Event-driven Plymouth splash + preflight gate (host-level opt-in).
+  eleutheria.boot.splash.enable = true;
+  eleutheria.boot.preflight.enable = true;
+
   # ---- Boot (plain systemd-boot inside the VM, no Secure Boot) -------------
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;

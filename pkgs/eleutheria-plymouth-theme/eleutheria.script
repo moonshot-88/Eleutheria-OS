@@ -1,0 +1,232 @@
+-- EleutheriaOS event-driven boot splash (Plymouth script plugin).
+--
+-- State machine driven entirely by plymouth update --status=... events from
+-- eleutheria-preflight.service:
+--   INIT             -> background only, then wordmark reveal
+--   PREFLIGHT_START  -> blackout while preflight checks run
+--   ALL_CLEAR        -> bright flash with the assembled wordmark
+--   PREFLIGHT_FAIL:* -> dark warning surface with Image.Text(reason)
+--   HANDOFF          -> blackout until Plymouth exits into Hyprland/greetd
+
+-- Timing constants (seconds). Tweak here only.
+INIT_DELAY = 1.25            -- hold background before the reveal starts
+REVEAL_DURATION = 1.6        -- left-to-right glyph reveal
+MIN_BLACKOUT_DURATION = 0.4  -- minimum preflight blackout hold
+FLASH_DURATION = 0.6         -- ALL_CLEAR flash hold
+FAIL_DISPLAY_DURATION = 3.0  -- failure overlay hold before auto-continue
+
+local WORDMARK = "EleutheriaOS"
+
+local screen_w = 0
+local screen_h = 0
+
+local background_sprite = nil
+local flash_sprite = nil
+local blackout_sprite = nil
+local fail_text_sprite = nil
+local wordmark_sprites = {}   -- one entry per character: {sprites={scale->sprite}, x, y}
+
+local state = "INIT"
+local state_entered = 0.0
+local failure_reason = nil
+
+local SCALE_STEPS = {1.25, 1.1, 1.0}
+
+local function now()
+    return Plymouth.GetSecs()
+end
+
+local function enter_state(name)
+    state = name
+    state_entered = now()
+end
+
+local function sprite_for(entry, progress)
+    -- Opacity and scale both follow reveal progress; pick the closest
+    -- pre-scaled sprite so RefreshFunction never calls Image.Scale.
+    local scale = 1.25 - 0.25 * progress
+    local best = entry.sprites[SCALE_STEPS[1]]
+    local best_dist = math.abs(scale - SCALE_STEPS[1])
+    for step, sprite in pairs(entry.sprites) do
+        local dist = math.abs(scale - step)
+        if dist < best_dist then
+            best = sprite
+            best_dist = dist
+        end
+    end
+    return best
+end
+
+local function position_wordmark()
+    -- Lay the glyph sprites out centered, with wide tracking.
+    local total_w = 0
+    local max_h = 0
+    for _, entry in ipairs(wordmark_sprites) do
+        local sprite = entry.sprites[1.0]
+        total_w = total_w + sprite:GetWidth()
+        if sprite:GetHeight() > max_h then
+            max_h = sprite:GetHeight()
+        end
+    end
+    local tracking = math.floor(sprite:GetWidth() * 0.06)
+    total_w = total_w + tracking * (#wordmark_sprites - 1)
+
+    local x = (screen_w - total_w) / 2
+    local y = (screen_h - max_h) / 2
+    for _, entry in ipairs(wordmark_sprites) do
+        local sprite = entry.sprites[1.0]
+        entry.x = x
+        entry.y = y + (max_h - sprite:GetHeight()) / 2
+        x = x + sprite:GetWidth() + tracking
+    end
+end
+
+local function set_wordmark_opacity(alpha)
+    for _, entry in ipairs(wordmark_sprites) do
+        for _, sprite in pairs(entry.sprites) do
+            sprite:SetOpacity(alpha)
+        end
+    end
+end
+
+function refresh()
+    local t = now() - state_entered
+
+    if state == "INIT" then
+        -- Background already covers the screen; wait out INIT_DELAY.
+        if t >= INIT_DELAY then
+            enter_state("REVEAL")
+        end
+
+    elseif state == "REVEAL" then
+        local per_glyph = REVEAL_DURATION / #wordmark_sprites
+        local all_done = true
+        for index, entry in ipairs(wordmark_sprites) do
+            local local_t = t - (index - 1) * per_glyph
+            local progress = math.max(0.0, math.min(1.0, local_t / per_glyph))
+            if progress < 1.0 then
+                all_done = false
+            end
+            -- Only the nearest pre-scaled sprite per glyph is visible.
+            for step, sprite in pairs(entry.sprites) do
+                if sprite == sprite_for(entry, progress) then
+                    sprite:SetX(entry.x)
+                    sprite:SetY(entry.y)
+                    sprite:SetOpacity(progress)
+                else
+                    sprite:SetOpacity(0)
+                end
+            end
+        end
+        if all_done then
+            -- Wordmark stays visible behind the coming blackout.
+            set_wordmark_opacity(1)
+        end
+
+    elseif state == "PREFLIGHT" then
+        -- Full-screen black overlay for at least MIN_BLACKOUT_DURATION.
+        if blackout_sprite then
+            blackout_sprite:SetOpacity(1)
+        end
+
+    elseif state == "FLASH" then
+        if blackout_sprite then
+            blackout_sprite:SetOpacity(0)
+        end
+        if flash_sprite then
+            flash_sprite:SetOpacity(1)
+        end
+        set_wordmark_opacity(1)
+
+    elseif state == "FAIL" then
+        if blackout_sprite then
+            blackout_sprite:SetOpacity(1)
+        end
+        set_wordmark_opacity(1)
+
+    elseif state == "HANDOFF" then
+        -- Stay black until Plymouth quits; Hyprland/greetd takes over.
+        if flash_sprite then
+            flash_sprite:SetOpacity(0)
+        end
+        set_wordmark_opacity(0)
+    end
+end
+
+function update_status(status)
+    if status == "PREFLIGHT_START" then
+        enter_state("PREFLIGHT")
+    elseif status == "ALL_CLEAR" then
+        enter_state("FLASH")
+    elseif string.sub(status, 1, 14) == "PREFLIGHT_FAIL" then
+        failure_reason = string.sub(status, 17)
+        -- Render the exact failure reason under the wordmark.
+        if fail_text_sprite then
+            fail_text_sprite:Hide()
+        end
+        local text = Image.Text(failure_reason or status, 1, 1, 1, 1)
+        fail_text_sprite = Sprite.New(text)
+        fail_text_sprite:SetX(math.floor((screen_w - fail_text_sprite:GetWidth()) / 2))
+        fail_text_sprite:SetY(math.floor(screen_h * 0.62))
+        fail_text_sprite:SetZ(30)
+        enter_state("FAIL")
+    elseif status == "HANDOFF" then
+        enter_state("HANDOFF")
+    end
+end
+
+Plymouth.SetRefreshFunction(refresh)
+Plymouth.SetUpdateStatusFunction(update_status)
+
+screen_w, screen_h = Plymouth.GetMode()
+
+local theme_dir = Plymouth.GetThemeDir()
+
+-- Background and flash layers cover the whole screen at the lowest z.
+local bg_image = Image.Load(theme_dir .. "/background.png")
+background_sprite = Sprite.New(bg_image)
+background_sprite:SetX(0)
+background_sprite:SetY(0)
+background_sprite:SetZ(0)
+
+local flash_image = Image.Load(theme_dir .. "/background-flash.png")
+flash_sprite = Sprite.New(flash_image)
+flash_sprite:SetX(0)
+flash_sprite:SetY(0)
+flash_sprite:SetZ(1)
+flash_sprite:SetOpacity(0)
+
+local black_image = Image.Load(theme_dir .. "/black.png")
+blackout_sprite = Sprite.New(black_image)
+blackout_sprite:SetX(0)
+blackout_sprite:SetY(0)
+blackout_sprite:SetZ(10)
+blackout_sprite:SetOpacity(0)
+
+-- Preload every glyph at each scale step once, up front.
+for index = 1, #WORDMARK do
+    local safe = string.sub(WORDMARK, index, index)
+    if not string.match(safe, "%w") then
+        safe = "x"
+    end
+    local path = string.format("%s/glyph-%s.png", theme_dir, safe)
+    local image = Image.Load(path)
+    local entry = {sprites = {}, x = 0, y = 0}
+    for _, step in ipairs(SCALE_STEPS) do
+        local scaled = image
+        if step ~= 1.0 then
+            scaled = Image.Scale(image, math.floor(image:GetWidth() * step),
+                                 math.floor(image:GetHeight() * step))
+        end
+        local sprite = Sprite.New(scaled)
+        sprite:SetZ(20)
+        sprite:SetOpacity(0)
+        entry.sprites[step] = sprite
+    end
+    wordmark_sprites[index] = entry
+end
+
+position_wordmark()
+set_wordmark_opacity(0)
+
+enter_state("INIT")

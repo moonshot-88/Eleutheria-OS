@@ -40,6 +40,8 @@ USED = [
     "boot.initrd.luks.devices", "boot.initrd.availableKernelModules",
     "boot.initrd.kernelModules", "boot.kernelModules", "boot.kernelPackages",
     "boot.kernelParams", "boot.kernel.sysctl", "boot.blacklistedKernelModules",
+    "boot.plymouth.enable", "boot.plymouth.theme", "boot.plymouth.themePackages",
+    "boot.consoleLogLevel", "boot.initrd.verbose",
     # storage
     "zramSwap.enable", "zramSwap.algorithm", "zramSwap.memoryPercent", "zramSwap.priority",
     "services.btrfs.autoScrub.enable", "services.btrfs.autoScrub.interval",

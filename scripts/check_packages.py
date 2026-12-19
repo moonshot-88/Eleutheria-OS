@@ -28,6 +28,8 @@ print(f"loaded {len(pkgs)} packages from {src}")
 USED = [
     # fonts
     "inter", "jetbrains-mono", "noto-fonts", "noto-fonts-color-emoji",
+    "dejavu_fonts", "plymouth", "nftables",
+    "python313Packages.python", "python313Packages.pillow",
     "font-awesome", "nerd-fonts.symbols-only",
     # hypr ecosystem
     "hyprland", "hyprlock", "hypridle", "hyprpaper", "hyprpicker",

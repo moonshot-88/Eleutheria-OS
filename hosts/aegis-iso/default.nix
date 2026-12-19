@@ -40,6 +40,10 @@ in
     };
   };
 
+  # Event-driven Plymouth splash + preflight gate on the live ISO.
+  eleutheria.boot.splash.enable = true;
+  eleutheria.boot.preflight.enable = true;
+
   # ---- Live image identity --------------------------------------------------
   networking.hostName = "aegis-live";
   isoImage = {

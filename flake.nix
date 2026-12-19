@@ -54,6 +54,7 @@
         ./modules/desktop/experience.nix
         ./modules/desktop/utilities.nix
         ./modules/desktop/shell-layout.nix
+        ./modules/boot/splash.nix
         ./modules/performance
         ./modules/compat/windows-apps.nix
         home-manager.nixosModules.home-manager
@@ -65,6 +66,8 @@
           # Enabled by default for every full desktop host, including the live
           # ISO and QEMU VM. Individual hosts can still override this option.
           eleutheria.desktop.fileManager.enable = lib.mkDefault true;
+          eleutheria.boot.splash.enable = lib.mkDefault true;
+          eleutheria.boot.preflight.enable = lib.mkDefault true;
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
           home-manager.backupFileExtension = "hm-backup";

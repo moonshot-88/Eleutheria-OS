@@ -387,6 +387,10 @@ def main() -> int:
     errors.extend(check_windows_shell_repository(ROOT))
     checked["windowsShell"] = 1
 
+    from check_boot_splash import check_repository as check_boot_splash_repository
+    errors.extend(check_boot_splash_repository(ROOT))
+    checked["bootSplash"] = 1
+
     total = sum(checked.values())
     print(f"EleutheriaOS validation — {total} files checked {checked}")
     if errors:

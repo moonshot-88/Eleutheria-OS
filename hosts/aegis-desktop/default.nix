@@ -44,6 +44,14 @@
     };
   };
 
+  # Event-driven Plymouth splash + preflight gate; the installed host also
+  # gates handoff on its declared LUKS device mapping.
+  eleutheria.boot.splash.enable = true;
+  eleutheria.boot.preflight = {
+    enable = true;
+    checks.encryption = true;
+  };
+
   # ---- Boot chain: Lanzaboote (Secure Boot) wrapping systemd-boot ---------
   boot.loader = {
     efi = {
