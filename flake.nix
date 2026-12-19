@@ -49,6 +49,7 @@
         ./modules/desktop/hyprland.nix
         ./modules/desktop/menubar-and-dock.nix
         ./modules/desktop/apps-and-theming.nix
+        ./modules/desktop/file-manager.nix
         ./modules/desktop/aegisd.nix
         ./modules/desktop/experience.nix
         ./modules/desktop/utilities.nix
@@ -61,6 +62,9 @@
         # aegis.storage.impermanence = true.
         impermanence.nixosModules.impermanence
         {
+          # Enabled by default for every full desktop host, including the live
+          # ISO and QEMU VM. Individual hosts can still override this option.
+          eleutheria.desktop.fileManager.enable = lib.mkDefault true;
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
           home-manager.backupFileExtension = "hm-backup";

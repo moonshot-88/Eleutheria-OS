@@ -81,13 +81,47 @@ def check_repository(root: pathlib.Path = ROOT) -> list[str]:
         if required not in experience:
             errors.append(f"experience.nix: Firefox profile is missing {required}")
 
+    package = _read(root, pathlib.Path("pkgs/openxplorer/default.nix"), errors)
+    for required in (
+        "rustPlatform.buildRustPackage", 'version = "2.1.5";',
+        "6abbba26cc7fc602f2274e49b0f4466053d9b72c",
+        "cargoLock.lockFile", "wrapGAppsHook4", "gtk4", "sqlite", "libsoup_3",
+        "gst_all_1.gstreamer", "gst_all_1.gst-plugins-base", "gst_all_1.gst-plugins-good",
+        'OX_APP_ID = "io.winspace.Development";', "openxplorer-native",
+        "openxplorer-mount-share", "openxplorer-admin-delete", "package_data.py",
+        ".openxplorer-wrapped", "io.winspace.Development.desktop", "io.winspace.Development.service",
+    ):
+        if required not in package:
+            errors.append(f"openxplorer/default.nix: missing {required}")
+    if not (root / "pkgs/openxplorer/Cargo.lock").is_file():
+        errors.append("openxplorer/Cargo.lock: upstream native lockfile is required")
+
+    file_manager = _read(root, pathlib.Path("modules/desktop/file-manager.nix"), errors)
+    for required in (
+        "options.eleutheria.desktop.fileManager.enable", "config.aegis.desktop.enable",
+        "services.gvfs.enable = true;", "services.udisks2.enable = true;",
+        "services.dbus.packages", "cifs-utils", "xdg.mime.defaultApplications",
+        '"inode/directory" = "io.winspace.Development.desktop";',
+        "xdg.portal.extraPortals", '"org.freedesktop.impl.portal.FileChooser" = [ "gtk" ];',
+        "org.freedesktop.FileManager1.service", "--filemanager-service",
+    ):
+        if required not in file_manager:
+            errors.append(f"file-manager.nix: missing {required}")
+    flake = _read(root, pathlib.Path("flake.nix"), errors)
+    for required in ("./modules/desktop/file-manager.nix", "eleutheria.desktop.fileManager.enable"):
+        if required not in flake:
+            errors.append(f"flake.nix: missing OpenXplorer wiring {required}")
+
     for required in ('action === "firefox"', '"action": "firefox"', '"firefox.desktop"'):
         if required not in start:
             errors.append(f"StartMenu.qml: missing Firefox action {required}")
+    for required in ('launchDesktop("io.winspace.Development.desktop")', "Browse with OpenXplorer"):
+        if required not in start:
+            errors.append(f"StartMenu.qml: missing OpenXplorer action {required}")
     pin_file = _read(root, pathlib.Path("dotfiles/nwg-dock-hyprland/pinned"), errors)
     pin_lines = [line.strip() for line in pin_file.splitlines() if line.strip()]
-    if pin_lines[:3] != ["thunar.desktop", "kitty.desktop", "firefox.desktop"]:
-        errors.append("pinned: Firefox must be the third pin, immediately after Kitty")
+    if pin_lines[:3] != ["io.winspace.Development.desktop", "kitty.desktop", "firefox.desktop"]:
+        errors.append("pinned: OpenXplorer, Kitty and Firefox must be the first three pins")
 
     desktop_module = _read(root, pathlib.Path("modules/desktop/hyprland.nix"), errors)
     if "gradient:'#101d38'-'#070d1b'" not in desktop_module:
@@ -95,6 +129,8 @@ def check_repository(root: pathlib.Path = ROOT) -> list[str]:
     hyprland_session = _read(root, pathlib.Path("dotfiles/hypr/hyprland.conf"), errors)
     if "exec-once = hyprpaper" not in hyprland_session:
         errors.append("hyprland.conf: hyprpaper must launch on boot")
+    if "exec, openxplorer" not in hyprland_session:
+        errors.append("hyprland.conf: Win+E must launch OpenXplorer")
     shell_module = _read(root, pathlib.Path("modules/desktop/shell-layout.nix"), errors)
     if "QS_ICON_THEME=" not in shell_module:
         errors.append("shell-layout.nix: Quickshell must receive the configured icon theme")
@@ -155,6 +191,8 @@ def check_repository(root: pathlib.Path = ROOT) -> list[str]:
             if spec.get("kind") != "windows" or spec.get("action") != action:
                 errors.append(f"{widget_id}: fixed windows action {action} is required")
         pinned_spec = layout["widgets"].get("pinnedApps", {})
+        if pinned_spec.get("fileManagerDesktopId") != "io.winspace.Development.desktop":
+            errors.append("pinnedApps: OpenXplorer's stable desktop ID is required")
         if pinned_spec.get("iconTheme") != "Papirus-Dark":
             errors.append("pinnedApps: Papirus-Dark icon theme is required")
         if not 16 <= int(pinned_spec.get("iconSize", 0)) <= 48:

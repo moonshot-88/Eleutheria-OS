@@ -16,7 +16,7 @@ The previous top bar and floating dock remain in the layout schema but are hidde
 
 ## Start menu
 
-- **Files** launches Thunar through the desktop application system.
+- **Files** launches OpenXplorer through its stable `io.winspace.Development.desktop` entry. It is the first taskbar pin, the default `inode/directory` handler, and the `Super+E` application. Thunar remains installed only as a fallback.
 - **Terminal** launches Kitty.
 - **All Apps** discovers real installed `.desktop` records through `aegis-experience apps list`. Select an entry to launch it.
 - **Settings** opens the EleutheriaOS settings surface.

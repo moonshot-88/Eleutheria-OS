@@ -82,6 +82,7 @@ USED = [
     "environment.sessionVariables", "environment.systemPackages", "environment.etc",
     "fonts.enableDefaultPackages", "fonts.packages", "fonts.fontconfig.defaultFonts",
     "programs.thunar.enable", "programs.thunar.plugins", "services.gvfs.enable",
+    "services.gvfs.package", "services.udisks2.enable", "services.dbus.packages",
     "services.tumbler.enable", "programs.zsh.enable",
     # hardware
     "hardware.cpu.amd.updateMicrocode", "hardware.cpu.intel.updateMicrocode",

@@ -47,6 +47,11 @@ USED = [
     "awww", "matugen", "mpvpaper", "easyeffects", "cava", "unimatrix",
     "starship", "fish", "firefox", "nvd", "xdg-utils", "gtk3",
     "thunar-archive-plugin", "thunar-media-tags-plugin", "thunar-volman",
+    # native OpenXplorer package and filesystem integration
+    "cifs-utils", "libsoup_3", "gtk4", "glib", "glib-networking", "pkg-config",
+    "wrapGAppsHook4", "python3", "desktop-file-utils", "appstream",
+    "hicolor-icon-theme", "gst_all_1.gstreamer", "gst_all_1.gst-plugins-base",
+    "gst_all_1.gst-plugins-good", "gvfs",
     # desktop media / diagnostics / defensive analysis
     "ffmpeg", "fd", "ripgrep", "sqlite", "p7zip", "unzip", "rsync",
     "usbutils", "pciutils", "smartmontools",

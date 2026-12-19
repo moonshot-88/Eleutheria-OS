@@ -1,6 +1,7 @@
 # ---------------------------------------------------------------------------
 # AegisOS — applications + the dark-slate GTK/Qt theme layer.
-# Thunar (Win+E), Kitty terminal, btop (Ctrl+Shift+Esc), screenshot pipeline,
+# OpenXplorer (default via file-manager.nix), Thunar fallback, Kitty terminal,
+# btop (Ctrl+Shift+Esc), screenshot pipeline, and a consistent #0d0f14 look
 # and a consistent #0d0f14 look across GTK3/GTK4/Qt.
 # ---------------------------------------------------------------------------
 { config, lib, pkgs, ... }:

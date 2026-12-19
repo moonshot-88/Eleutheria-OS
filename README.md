@@ -71,7 +71,8 @@ aegis-os/
 │   └── desktop/
 │       ├── hyprland.nix               # compositor, portals, PipeWire, fonts
 │       ├── menubar-and-dock.nix       # Waybar bar + nwg-dock + Rofi (legacy backend)
-│       ├── apps-and-theming.nix       # Thunar, Kitty, btop, GTK/Qt dark theme
+│       ├── apps-and-theming.nix       # Firefox, Kitty, btop, GTK/Qt dark theme
+│       ├── file-manager.nix           # OpenXplorer default + GVfs/UDisks2/SMB
 │       ├── aegisd.nix                 # daemon package, user service, sudoers
 │       └── shell-layout.nix           # declarative zones/widgets → Quickshell
 ├── dotfiles/                          # every user-facing config as plain files
@@ -157,6 +158,7 @@ this README at `/AEGIS-README.md`.
 | Spotlight | Quickshell + `aegis-experience` | `Alt+Space` or `Super+Space`: installed apps, local system actions, explicit DuckDuckGo fallback; Super alone keeps Rofi |
 | Media & canvas | Quickshell + playerctl/LRCLIB/awww/Matugen | `Super+N` media/lyrics; `Super+W` image/video wallpaper and live accent palettes |
 | Lock | hyprlock + hypridle | blurred wallpaper, indigo pill input, 5 min auto-lock, 15 min suspend |
+| Files | OpenXplorer 2.1.5 (native Rust + GTK 4) | Start, first pin, `Super+E`, `xdg-open`, GVfs trash/SMB/SFTP, UDisks2, media discovery; Thunar retained as fallback |
 
 **Keybindings (Windows 10 map):**
 
@@ -167,7 +169,7 @@ this README at `/AEGIS-README.md`.
 | `Super+N` | Media transport and LRCLIB lyrics |
 | `Super+W` | Local image/video wallpaper and Matugen palette picker |
 | `Super+Shift+G` | NixOS generation browser and explicitly confirmed boot rollback |
-| `Super+E` | Thunar file manager |
+| `Super+E` | OpenXplorer file manager |
 | `Super+Shift+S` | Region screenshot → satty annotation → clipboard + `~/Pictures/Screenshots` |
 | `PrtSc` / `Super+PrtSc` | Full-screen / active-window screenshot |
 | `Alt+Tab`, `Alt+Shift+Tab` | Cycle windows (focus ring) |

@@ -104,6 +104,7 @@ USED = {
     ],
     "xdg": [
         "xdg.configFile",
+        "xdg.dataFile",
     ],
 }
 

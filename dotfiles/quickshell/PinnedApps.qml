@@ -1,5 +1,7 @@
 // Pinned and running applications. Desktop pins use gtk-launch; running
-// buttons focus real Hyprland clients. Names and icons come from desktop entries.
+// buttons focus real Hyprland clients. Stable IDs such as OpenXplorer's
+// io.winspace.Development resolve to upstream icons and match their app class.
+// Names and icons come from desktop entries, never letter placeholders.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts

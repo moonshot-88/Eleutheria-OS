@@ -46,7 +46,7 @@ Rectangle {
     function navigate(action) {
         pendingPower = "";
         if (action === "files")
-            launchDesktop("thunar.desktop");
+            launchDesktop("io.winspace.Development.desktop");
         else if (action === "terminal")
             launchDesktop("kitty.desktop");
         else if (action === "firefox")
@@ -122,7 +122,7 @@ Rectangle {
 
         Repeater {
             model: [
-                { "label": "Files", "detail": "Browse with Thunar", "action": "files" },
+                { "label": "Files", "detail": "Browse with OpenXplorer", "action": "files" },
                 { "label": "Terminal", "detail": "Open Kitty", "action": "terminal" },
                 { "label": "Firefox", "detail": "Browse with Firefox", "action": "firefox" },
                 { "label": "All Apps", "detail": "Installed desktop applications", "action": "apps" },

@@ -138,6 +138,7 @@
       "label": "Pinned apps",
       "kind": "pinned",
       "pinsFile": "~/.cache/nwg-dock-pinned",
+      "fileManagerDesktopId": "io.winspace.Development.desktop",
       "iconTheme": "Papirus-Dark",
       "iconSize": 24
     },
